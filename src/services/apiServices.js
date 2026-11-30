@@ -1,781 +1,264 @@
-// Servicio para obtener productos públicos directamente desde Supabase
-// Este servicio se usa en páginas públicas que no requieren autenticación
-import { supabase } from '../lib/supabaseCliente.js';
- 
-const API_BASE_URL = import.meta.env.PUBLIC_API_URL || 'http://localhost:5000';
- 
-/**
- * Función auxiliar para reintentar consultas fallidas
- * @param {Function} fn - Función asíncrona a ejecutar
- * @param {number} retries - Número de reintentos (default: 2)
- * @param {number} delay - Delay entre reintentos en ms (default: 1000)
- */
-const retryQuery = async (fn, retries = 2, delay = 1000) => {
-    let lastError;
-    for (let i = 0; i <= retries; i++) {
-        try {
-            return await fn();
-        } catch (error) {
-            lastError = error;
-            if (i < retries) {
-                // Esperar antes de reintentar
-                await new Promise(resolve => setTimeout(resolve, delay));
-                console.warn(`Reintento ${i + 1}/${retries} después de error:`, error.message);
-            }
-        }
-    }
-    throw lastError;
-};
- 
-/**
- * Aplica el filtro de vigencia a una consulta de ofertas o combos.
- * - Sin fecha_inicio / fecha_fin (null) => se considera vigente.
- * - fecha_fin se compara contra el INICIO del día de hoy, así una oferta que
- *   termina "hoy" (fecha guardada a las 00:00 UTC) sigue vigente todo ese día.
- * Dos .or() consecutivos se combinan con AND.
- */
-const aplicarVigencia = (query) => {
-    const ahora = new Date().toISOString();
-    const hoy = ahora.slice(0, 10); // YYYY-MM-DD
-    return query
-        .or(`fecha_inicio.is.null,fecha_inicio.lte.${ahora}`)
-        .or(`fecha_fin.is.null,fecha_fin.gte.${hoy}`);
-};
- 
-/**
- * La tabla productos NO tiene columna "marca", solo marca_id.
- * Esta función toma el join marcas(nombre) y lo deja como producto.marca (texto)
- * para que los componentes (ComboCard, etc.) sigan funcionando igual.
- */
-const aplanarMarca = (producto) => {
-    if (!producto) return producto;
-    const { marcas, ...resto } = producto;
-    return { ...resto, marca: marcas?.nombre || null };
-};
-
-// ---------------------------------------------------------------------------
-// Ayudas para el buscador
-// ---------------------------------------------------------------------------
+// Importa el objeto 'api' que contiene los métodos HTTP (get, post, put, delete) ya configurados.
+// Esto nos permite reutilizar la lógica de 'fetch' y la gestión de autenticación.
+import { api } from '../hooks/useApi.js';
 
 /**
- * Saca caracteres que rompen los filtros de Supabase (comas, paréntesis, comillas, %, *)
+ * Servicio para manejar todas las operaciones CRUD (Crear, Leer, Actualizar, Eliminar)
+ * relacionadas con los productos. Cada método aquí corresponde a un endpoint de la API.
  */
-const limpiarTermino = (termino) => termino.replace(/[,()%*\\"]/g, ' ').trim();
-
-/**
- * Pasa a minúsculas y quita tildes, para comparar "Proteína" con "proteina"
- */
-const normalizar = (texto) => String(texto || '')
-    .normalize('NFD')
-    .replace(/[\u0300-\u036f]/g, '')
-    .toLowerCase();
-
-/**
- * true si alguna palabra del texto EMPIEZA con el término.
- * Ej: "Star Nutrition" + "star" → true, "nut" → true, "tion" → false
- */
-const empiezaPalabra = (texto, termino) => {
-    const buscado = normalizar(termino);
-    return normalizar(texto)
-        .split(/\s+/)
-        .some(palabra => palabra.startsWith(buscado));
-};
-
-/**
- * Lista de marcas: se pide UNA sola vez y se guarda, así buscar no hace consultas extra
- */
-let marcasEnMemoria = null;
-const obtenerMarcasEnMemoria = async () => {
-    if (marcasEnMemoria) return marcasEnMemoria;
-    const { data, error } = await supabase.from('marcas').select('marca_id, nombre');
-    if (error || !data) return [];
-    marcasEnMemoria = data;
-    return data;
-};
-
-/**
- * Condiciones para UNA palabra de la lupa: el nombre del producto o la marca
- * deben EMPEZAR con esa palabra (no se mira la descripción).
- * Para el nombre: "star..." al inicio, o " star..." después de un espacio.
- */
-const condicionesEmpiezaCon = (termino, marcas) => {
-    const condiciones = [
-        `nombre.ilike.${termino}*`,
-        `nombre.ilike."* ${termino}*"`
-    ];
-
-    const ids = marcas
-        .filter(marca => empiezaPalabra(marca.nombre, termino))
-        .map(marca => marca.marca_id);
-
-    if (ids.length > 0) {
-        condiciones.push(`marca_id.in.(${ids.join(',')})`);
-    }
-
-    return condiciones;
-};
-
-/**
- * Condiciones para búsquedas con comas (palabras clave de categoría):
- * el texto puede estar en cualquier parte del nombre, la descripción o la marca.
- */
-const condicionesContiene = (termino, marcas) => {
-    const condiciones = [
-        `nombre.ilike.*${termino}*`,
-        `descripcion.ilike.*${termino}*`
-    ];
-
-    const ids = marcas
-        .filter(marca => normalizar(marca.nombre).includes(normalizar(termino)))
-        .map(marca => marca.marca_id);
-
-    if (ids.length > 0) {
-        condiciones.push(`marca_id.in.(${ids.join(',')})`);
-    }
-
-    return condiciones;
-};
- 
-/**
- * Servicio para consultas públicas de productos
- * No requiere autenticación, ideal para el catálogo público
- */
-export const productosPublicosService = {
+export const productosService = {
     /**
-     * Obtiene productos con filtros y paginación
-     * @param {Object} opciones - Opciones de filtrado y paginación
-     * @param {number} opciones.pagina - Número de página (empieza en 1)
-     * @param {number} opciones.porPagina - Cantidad de productos por página (default: 12)
-     * @param {number} opciones.categoria_id - ID de categoría para filtrar
-     * @param {number[]} opciones.marca_ids - IDs de marcas para filtrar
-     * @param {number} opciones.precioMin - Precio mínimo
-     * @param {number} opciones.precioMax - Precio máximo
-     * @param {string} opciones.busqueda - Texto de búsqueda (nombre o marca, por comienzo de palabra)
-     * @param {string} opciones.ordenar - Campo para ordenar (nombre, precio, created_at)
-     * @param {boolean} opciones.ordenAsc - true = ascendente, false = descendente
-     * @param {boolean} opciones.soloOfertas - true = solo productos con ofertas activas
-     * @returns {Promise<{productos: Array, total: number, paginas: number}>}
+     * Obtiene una lista de todos los productos, con la opción de aplicar filtros.
+     * @param {object} filtros - Un objeto con los filtros a aplicar (ej. { nombre: 'iPhone' }).
+     * @returns {Promise<Array>} - Una promesa que se resuelve con un array de productos.
      */
-    obtenerConFiltros: async (opciones = {}) => {
-        const {
-            pagina = 1,
-            porPagina = 12,
-            categoria_id = null,
-            marca_ids = [],
-            precioMin = null,
-            precioMax = null,
-            busqueda = '',
-            ordenar = 'nombre',
-            ordenAsc = true,
-            soloOfertas = false
-        } = opciones;
-        // Calcula el rango para la paginación
-        const desde = (pagina - 1) * porPagina;
-        const hasta = desde + porPagina - 1;
- 
-        // 1) Ofertas activas y vigentes (se cargan ANTES de consultar productos,
-        //    porque con "Solo Ofertas" hay que filtrar en la consulta, no después de paginar)
-        let ofertasActivas = [];
-        try {
-            const { data: ofertasData, error: errorOfertas } = await aplicarVigencia(
-                supabase.from('ofertas').select('*').eq('activo', true)
-            );
- 
-            if (!errorOfertas && ofertasData) {
-                ofertasActivas = ofertasData;
-            } else if (errorOfertas) {
-                console.error('Error al cargar ofertas:', errorOfertas);
-            }
-        } catch (err) {
-            console.error('Excepción al cargar ofertas:', err);
-        }
- 
-        const idsConOferta = [...new Set(ofertasActivas.map(o => o.producto_id))];
- 
-        // Si piden solo ofertas y no hay ninguna vigente, no hace falta consultar productos
-        if (soloOfertas && idsConOferta.length === 0) {
-            return { productos: [], total: 0, paginas: 0, paginaActual: pagina, porPagina };
-        }
- 
-        // 2) Construye la consulta base
-        let query = supabase
-            .from('productos')
-            .select(`
-                *,
-                categorias (
-                    categoria_id,
-                    nombre
-                ),
-                marcas (
-                    marca_id,
-                    nombre
-                )
-            `, { count: 'exact' })
-            .eq('activo', true); // Solo productos activos
- 
-        // Solo productos que tienen una oferta vigente (filtrado ANTES de paginar)
-        if (soloOfertas) {
-            query = query.in('producto_id', idsConOferta);
-        }
- 
-        // Aplica filtros
-        if (categoria_id) {
-            query = query.eq('categoria_id', categoria_id);
-        }
- 
-        if (Array.isArray(marca_ids) && marca_ids.length > 0) {
-            query = query.in('marca_id', marca_ids);
-        }
- 
-        if (precioMin !== null && precioMin > 0) {
-            query = query.gte('precio', precioMin);
-        }
- 
-        if (precioMax !== null && precioMax > 0) {
-            query = query.lte('precio', precioMax);
-        }
- 
-        if (busqueda && busqueda.trim() !== '') {
-            const marcas = await obtenerMarcasEnMemoria();
-
-            if (busqueda.includes(',')) {
-                // Con comas (palabras clave de categoría): alcanza con que coincida CUALQUIERA,
-                // en cualquier parte del nombre, la descripción o la marca
-                const frases = busqueda.split(',').map(limpiarTermino).filter(p => p !== '');
-                if (frases.length > 0) {
-                    const condiciones = frases.flatMap(frase => condicionesContiene(frase, marcas));
-                    query = query.or(condiciones.join(','));
-                }
-            } else {
-                // Sin comas (lupa y buscador lateral): TODAS las palabras deben coincidir,
-                // cada una con el COMIENZO de una palabra del nombre o de la marca.
-                // Ej: "star" → marca Star Nutrition · "star nut" → también Star Nutrition
-                //     "gold whey" → whey de la marca Gold
-                const palabras = limpiarTermino(busqueda).split(/\s+/).filter(p => p !== '');
-                palabras.forEach((palabra) => {
-                    query = query.or(condicionesEmpiezaCon(palabra, marcas).join(','));
-                });
-            }
-        }
- 
-        // Aplica ordenamiento
-        query = query.order(ordenar, { ascending: ordenAsc });
- 
-        // Aplica paginación
-        query = query.range(desde, hasta);
- 
-        // Ejecuta la consulta con reintentos
-        const result = await retryQuery(async () => {
-            const queryResult = await query;
-            if (queryResult.error) {
-                throw queryResult.error;
-            }
-            return queryResult;
-        });
- 
-        const { data, count } = result;
- 
-        // 3) Combos activos (sin bloquear si falla)
-        let combosActivos = [];
-        try {
-            const { data: combosData, error: errorCombos } = await supabase
-                .from('combos')
-                .select(`
-                    combo_id,
-                    nombre,
-                    precio_combo,
-                    activo,
-                    productos:combo_productos(
-                        cantidad,
-                        producto_id
-                    )
-                `)
-                .eq('activo', true);
- 
-            if (!errorCombos && combosData) {
-                combosActivos = combosData;
-            } else if (errorCombos) {
-                console.error('Error al cargar combos:', errorCombos);
-            }
-        } catch (err) {
-            console.error('Excepción al cargar combos:', err);
-        }
- 
-        // Crear mapa de ofertas por producto_id
-        const ofertasMap = {};
-        (ofertasActivas || []).forEach(oferta => {
-            ofertasMap[oferta.producto_id] = oferta;
-        });
- 
-        // Crear mapa de combos por producto_id
-        const combosMap = {};
-        (combosActivos || []).forEach(combo => {
-            combo.productos?.forEach(cp => {
-                if (!combosMap[cp.producto_id]) {
-                    combosMap[cp.producto_id] = [];
-                }
-                combosMap[cp.producto_id].push({
-                    combo_id: combo.combo_id,
-                    nombre: combo.nombre,
-                    precio_combo: combo.precio_combo
-                });
-            });
-        });
- 
-        // Procesa los productos para agregar la imagen principal, ofertas y combos
-        const productosFormateados = (data || []).map(producto => {
-            // Usa imagen_url del producto o la primera imagen de producto_imagenes
-            const imagenPrincipal = producto.imagen_url || producto.imagenes?.[0]?.url || '/images/placeholder.svg';
- 
-            // Buscar oferta activa para este producto
-            const ofertaActiva = ofertasMap[producto.producto_id];
- 
-            // Calcular precio con descuento si hay oferta
-            let precioConDescuento = null;
-            let descuento = null;
-            if (ofertaActiva) {
-                // Intenta obtener el descuento (puede ser descuento_porcentaje o descuento)
-                descuento = Number(ofertaActiva.descuento_porcentaje || ofertaActiva.descuento);
-                if (descuento) {
-                    precioConDescuento = producto.precio * (1 - descuento / 100);
-                }
-            }
- 
-            // Obtener combos de este producto
-            const combosProducto = combosMap[producto.producto_id] || [];
- 
-            return {
-                ...producto,
-                imagen_principal: imagenPrincipal,
-                categoria_nombre: producto.categorias?.nombre || 'Sin categoría',
-                marca: producto.marcas?.nombre || null,
-                todas_imagenes: [], // Vaciado temporalmente
-                // Datos de oferta
-                tiene_oferta: !!ofertaActiva && !!descuento,
-                descuento: descuento,
-                precio_con_descuento: precioConDescuento,
-                precio_original: producto.precio,
-                // Datos de combos
-                tiene_combo: combosProducto.length > 0,
-                combos: combosProducto
-            };
-        });
- 
-        // El total ya viene filtrado desde la base (incluye "Solo Ofertas")
-        return {
-            productos: productosFormateados,
-            total: count || 0,
-            paginas: count ? Math.ceil(count / porPagina) : 0,
-            paginaActual: pagina,
-            porPagina
-        };
+    obtenerTodos: async (filtros = {}) => {
+        // Convierte el objeto de filtros en una cadena de consulta URL (query string).
+        // Ejemplo: { categoria: 1, stock_min: 10 } se convierte en "categoria=1&stock_min=10".
+        const params = new URLSearchParams({
+            incluir_inactivos: 'true',
+            ...filtros,
+        }).toString();
+        // Construye el endpoint. Si hay parámetros, los añade a la URL.
+        const endpoint = params ? `/productos?${params}` : '/productos';
+        // Llama al método GET del objeto 'api' con el endpoint construido.
+        return api.get(endpoint);
     },
- 
+
     /**
-     * Obtiene un producto por su ID con todas sus imágenes y ofertas activas
-     * Las imágenes ocultas (visible = false) se descartan y el resto se ordena por "orden".
-     * @param {number} id - ID del producto
-     * @returns {Promise<Object>}
+     * Obtiene un único producto por su ID.
+     * @param {number|string} id - El ID del producto a obtener.
+     * @returns {Promise<object>} - Una promesa que se resuelve con el objeto del producto.
      */
     obtenerPorId: async (id) => {
-        const { data, error } = await supabase
-            .from('productos')
-            .select(`
-                *,
-                categorias (
-                    categoria_id,
-                    nombre
-                ),
-                marcas (
-                    marca_id,
-                    nombre
-                ),
-                imagenes:producto_imagenes (
-                    imagen_id,
-                    url,
-                    descripcion,
-                    orden,
-                    visible
-                ),
-                sabores:producto_sabores (
-                    sabor_id,
-                    nombre
-                )
-            `)
-            .eq('producto_id', id)
-            .eq('activo', true)
-            .single();
- 
-        if (error) {
-            throw error;
-        }
- 
-        // La tabla productos solo tiene marca_id: dejamos la marca como texto (producto.marca)
-        data.marca = data.marcas?.nombre || null;
- 
-        // Saca las imágenes ocultas y ordena el resto por el campo orden
-        if (data?.imagenes && data.imagenes.length > 0) {
-            data.imagenes = data.imagenes
-                .filter(img => img.visible !== false)
-                .sort((a, b) => (a.orden || 0) - (b.orden || 0) || a.imagen_id - b.imagen_id);
-        }
- 
-        const saboresPromise = fetch(`${API_BASE_URL}/producto/${id}/sabores`)
-            .then((response) => {
-                if (!response.ok) {
-                    throw new Error(`No se pudieron cargar los sabores (${response.status})`);
-                }
-                return response.json();
-            })
-            .catch((saboresError) => {
-                console.error('Error al cargar sabores del producto:', saboresError);
-                return data.sabores || [];
-            });
- 
-        const ofertaPromise = aplicarVigencia(
-            supabase
-                .from('ofertas')
-                .select('*')
-                .eq('producto_id', id)
-                .eq('activo', true)
-        )
-            .limit(1)
-            .single();
- 
-        const [sabores, ofertaResult] = await Promise.all([saboresPromise, ofertaPromise]);
-        data.sabores = sabores;
-        const { data: ofertas, error: errorOferta } = ofertaResult;
- 
-        // Si hay oferta activa, calcular precio con descuento
-        if (ofertas && !errorOferta) {
-            data.oferta = ofertas;
-            data.precio_original = data.precio;
-            data.precio_con_descuento = data.precio * (1 - ofertas.descuento / 100);
-            data.descuento = ofertas.descuento;
-        }
- 
-        if (errorOferta && errorOferta.code !== 'PGRST116') {
-            // PGRST116 = no rows returned, no es un error real
-            console.error('Error al cargar oferta del producto:', errorOferta);
-        }
- 
-        return data;
+        // Llama al método GET para el endpoint específico de un producto.
+        return api.get(`/producto/${id}`);
     },
- 
+
     /**
-     * Obtiene los productos marcados como destacados, ordenados por "orden_destacado".
-     * Los que no tienen posición asignada van al final (más nuevos primero).
-     * @param {number} limite - Cantidad de productos a obtener
-     * @returns {Promise<Array>}
+     * Crea un nuevo producto en la base de datos.
+     * @param {object} producto - El objeto con los datos del nuevo producto.
+     * @returns {Promise<object>} - Una promesa que se resuelve con el producto recién creado.
      */
-    obtenerDestacados: async (limite = 8) => {
-        const { data, error } = await supabase
-            .from('productos')
-            .select(`
-                *,
-                categorias (
-                    categoria_id,
-                    nombre
-                )
-            `)
-            .eq('activo', true)
-            .eq('destacado', true)
-            .order('orden_destacado', { ascending: true, nullsFirst: false })
-            .order('created_at', { ascending: false })
-            .limit(limite);
+    crear: async (producto) => {
+        // Llama al método POST, enviando los datos del producto en el cuerpo de la petición.
+        return api.post('/producto', producto);
+    },
 
-        if (error) {
-            throw error;
-        }
-
-        // Procesa las imágenes y expone la posición como "orden"
-        return (data || []).map(producto => {
-            // Usa imagen_url del producto o la primera imagen de producto_imagenes
-            const imagenPrincipal = producto.imagen_url || producto.imagenes?.[0]?.url || '/images/placeholder.svg';
-
-            return {
-                ...producto,
-                imagen_principal: imagenPrincipal,
-                orden: producto.orden_destacado
-            };
-        });
-    }
-};
- 
-/**
- * Servicio para obtener categorías públicas
- */
-export const categoriasPublicasService = {
     /**
-     * Obtiene todas las categorías activas
-     * @returns {Promise<Array>}
+     * Actualiza un producto existente por su ID.
+     * @param {number|string} id - El ID del producto a actualizar.
+     * @param {object} producto - El objeto con los datos actualizados del producto.
+     * @returns {Promise<object>} - Una promesa que se resuelve con el producto actualizado.
+     */
+    actualizar: async (id, producto) => {
+        // Llama al método PUT para actualizar el recurso, pasando el ID y los nuevos datos.
+        return api.put(`/producto/${id}`, producto);
+    },
+
+    /**
+     * Elimina un producto por su ID.
+     * @param {number|string} id - El ID del producto a eliminar.
+     * @returns {Promise<object>} - Una promesa que se resuelve con un mensaje de confirmación.
+     */
+    eliminar: async (id) => {
+        // Llama al método DELETE para el endpoint del producto específico.
+        return api.delete(`/producto/${id}`);
+    },
+
+    /**
+     * Obtiene todos los productos que pertenecen a una categoría específica.
+     * @param {number|string} categoriaId - El ID de la categoría.
+     * @returns {Promise<Array>} - Una promesa que se resuelve con un array de productos filtrados.
+     */
+    filtrarPorCategoria: async (categoriaId) => {
+        // Llama al método GET usando un query param para filtrar por categoría.
+        return api.get(`/productos?categoria_id=${categoriaId}`);
+    },
+};
+
+/**
+ * Servicio para manejar las operaciones CRUD de las categorías.
+ */
+export const categoriasService = {
+    /**
+     * Obtiene una lista de todas las categorías.
+     * @returns {Promise<Array>} - Una promesa que se resuelve con un array de categorías.
      */
     obtenerTodas: async () => {
-        const { data, error } = await supabase
-            .from('categorias')
-            .select('*')
-            .order('nombre', { ascending: true });
- 
-        if (error) {
-            console.error('Error al obtener categorías:', error);
-            throw error;
-        }
- 
-        return data || [];
+        return api.get('/categorias');
     },
- 
+
     /**
-     * Obtiene una categoría por su ID
-     * @param {number} id - ID de la categoría
-     * @returns {Promise<Object>}
+     * Obtiene una única categoría por su ID.
+     * @param {number|string} id - El ID de la categoría a obtener.
+     * @returns {Promise<object>} - Una promesa que se resuelve con el objeto de la categoría.
      */
     obtenerPorId: async (id) => {
-        const { data, error } = await supabase
-            .from('categorias')
-            .select('*')
-            .eq('categoria_id', id)
-            .single();
- 
-        if (error) {
-            throw error;
-        }
- 
-        return data;
+        return api.get(`/categorias/${id}`);
     },
- 
+
     /**
-     * Obtiene el rango de precios disponible en el catálogo
-     * @returns {Promise<{min: number, max: number}>}
+     * Crea una nueva categoría.
+     * @param {object} categoria - El objeto con los datos de la nueva categoría.
+     * @returns {Promise<object>} - Una promesa que se resuelve con la categoría recién creada.
      */
-    obtenerRangoPrecios: async () => {
-        const { data, error } = await supabase
-            .from('productos')
-            .select('precio')
-            .eq('activo', true);
- 
-        if (error || !data || data.length === 0) {
-            return { min: 0, max: 0 };
-        }
- 
-        const precios = data.map(p => p.precio).filter(p => p !== null);
- 
-        return {
-            min: Math.min(...precios),
-            max: Math.max(...precios)
-        };
+    crear: async (categoria) => {
+        return api.post('/categorias', categoria);
     },
- 
+
     /**
-     * Obtiene todas las marcas únicas disponibles
-     * @returns {Promise<Array<string>>}
+     * Actualiza una categoría existente por su ID.
+     * @param {number|string} id - El ID de la categoría a actualizar.
+     * @param {object} categoria - El objeto con los datos actualizados.
+     * @returns {Promise<object>} - Una promesa que se resuelve con la categoría actualizada.
      */
-    obtenerMarcas: async () => {
-        const { data, error } = await supabase
-            .from('productos')
-            .select('marcas (marca_id, nombre)')
-            .eq('activo', true);
- 
-        if (error || !data) {
-            return [];
-        }
- 
-        // Extrae marcas únicas y cuenta productos por marca
-        const marcasMap = {};
-        data.forEach(p => {
-            const marca = p.marcas?.nombre;
-            if (marca) {
-                marcasMap[marca] = {
-                    marca_id: p.marcas.marca_id,
-                    count: (marcasMap[marca]?.count || 0) + 1
-                };
-            }
-        });
- 
-        // Convierte a array y ordena por cantidad
-        return Object.entries(marcasMap)
-            .map(([marca, details]) => ({
-                marca,
-                marca_id: details.marca_id,
-                count: details.count
-            }))
-            .sort((a, b) => b.count - a.count);
-    }
+    actualizar: async (id, categoria) => {
+        return api.put(`/categorias/${id}`, categoria);
+    },
+
+    /**
+     * Elimina una categoría por su ID.
+     * @param {number|string} id - El ID de la categoría a eliminar.
+     * @returns {Promise<object>} - Una promesa que se resuelve con un mensaje de confirmación.
+     */
+    eliminar: async (id) => {
+        return api.delete(`/categorias/${id}`);
+    },
 };
- 
+
+// =========================
+// NOTA: Los siguientes servicios están comentados porque no tienen
+// endpoints implementados en el backend actual.
+// Descoméntalos cuando implementes las rutas correspondientes.
+// =========================
+
 /**
- * Servicio para obtener combos públicos
+ * Servicio para manejar las operaciones CRUD de los pedidos.
+ * ESTADO: NO IMPLEMENTADO EN EL BACKEND
  */
-export const combosPublicosService = {
-    /**
-     * Obtiene todos los combos activos y vigentes con paginación
-     * @param {Object} opciones - Opciones de paginación
-     * @param {number} opciones.pagina - Número de página (empieza en 1)
-     * @param {number} opciones.porPagina - Cantidad de combos por página
-     * @returns {Promise<{combos: Array, total: number, paginas: number}>}
-     */
-    obtenerActivos: async (opciones = {}) => {
-        const {
-            pagina = 1,
-            porPagina = 12
-        } = opciones;
- 
-        const desde = (pagina - 1) * porPagina;
-        const hasta = desde + porPagina - 1;
- 
-        // productos(*, marcas(nombre)): antes pedía las columnas "marca" y "modelo",
-        // que no existen en la tabla productos y hacían fallar toda la consulta.
-        const { data, error, count } = await aplicarVigencia(
-            supabase
-                .from('combos')
-                .select(`
-                    *,
-                    combo_productos(
-                        cantidad,
-                        productos(
-                            *,
-                            marcas(nombre)
-                        )
-                    )
-                `, { count: 'exact' })
-                .eq('activo', true)
-        )
-            .order('created_at', { ascending: false })
-            .range(desde, hasta);
- 
-        if (error) {
-            throw error;
-        }
- 
-        // Deja producto.marca como texto, igual que antes
-        const combos = (data || []).map(combo => ({
-            ...combo,
-            combo_productos: (combo.combo_productos || []).map(item => ({
-                ...item,
-                productos: aplanarMarca(item.productos)
-            }))
-        }));
- 
-        const totalPaginas = count ? Math.ceil(count / porPagina) : 0;
- 
-        return {
-            combos,
-            total: count || 0,
-            paginas: totalPaginas,
-            paginaActual: pagina,
-            porPagina
-        };
+/*
+export const pedidosService = {
+    obtenerTodos: async () => {
+        return api.get('/pedidos');
     },
- 
-    /**
-     * Obtiene un combo por su ID
-     * @param {number} id - ID del combo
-     * @returns {Promise<Object>}
-     */
+
+    obtenerPorCliente: async (clienteId) => {
+        return api.get(`/pedidos/${clienteId}`);
+    },
+
     obtenerPorId: async (id) => {
-        const { data, error } = await supabase
-            .from('combos')
-            .select(`
-                *,
-                combo_productos(
-                    cantidad,
-                    productos(
-                        *,
-                        marcas(nombre)
-                    )
-                )
-            `)
-            .eq('combo_id', id)
-            .eq('activo', true)
-            .single();
- 
-        if (error) {
-            throw error;
-        }
- 
-        if (data?.combo_productos) {
-            data.combo_productos = data.combo_productos.map(item => ({
-                ...item,
-                productos: aplanarMarca(item.productos)
-            }));
- 
-            // Calcular precio de ahorro
-            let precioTotal = 0;
-            data.combo_productos.forEach(item => {
-                if (item.productos) {
-                    precioTotal += item.productos.precio * item.cantidad;
-                }
-            });
-            data.precio_total_individual = precioTotal;
-            data.ahorro = precioTotal - data.precio_combo;
-            data.porcentaje_ahorro = precioTotal > 0 ? ((data.ahorro / precioTotal) * 100).toFixed(2) : '0.00';
-        }
- 
-        return data;
-    }
-};
- 
-/**
- * Servicio para obtener ofertas públicas
- */
-export const ofertasPublicasService = {
-    /**
-     * Obtiene todas las ofertas activas y vigentes
-     * @returns {Promise<Array>}
-     */
-    obtenerActivas: async () => {
-        const { data, error } = await aplicarVigencia(
-            supabase
-                .from('ofertas')
-                .select(`
-                    *,
-                    productos(
-                        *,
-                        marcas(nombre),
-                        categoria:categorias(categoria_id, nombre)
-                    )
-                `)
-                .eq('activo', true)
-        )
-            .order('descuento', { ascending: false });
- 
-        if (error) {
-            throw error;
-        }
- 
-        // Calcular precio con descuento
-        return (data || []).map(oferta => {
-            if (oferta.productos) {
-                oferta.productos = aplanarMarca(oferta.productos);
-                oferta.productos.precio_original = oferta.productos.precio;
-                oferta.productos.precio_con_descuento = oferta.productos.precio * (1 - oferta.descuento / 100);
-                oferta.productos.descuento = oferta.descuento;
-            }
-            return oferta;
-        });
+        return api.get(`/pedido/${id}`);
     },
- 
+
+    crear: async (pedido) => {
+        return api.post('/pedido', pedido);
+    },
+
+    actualizar: async (id, pedido) => {
+        return api.put(`/pedido/${id}`, pedido);
+    },
+
+    eliminar: async (id) => {
+        return api.delete(`/pedido/${id}`);
+    },
+};
+*/
+
+/**
+ * Servicio para manejar las operaciones CRUD de los clientes.
+ * ESTADO: NO IMPLEMENTADO EN EL BACKEND
+ */
+/*
+export const clientesService = {
+    obtenerTodos: async () => {
+        return api.get('/clientes');
+    },
+
+    obtenerPorId: async (id) => {
+        return api.get(`/clientes/${id}`);
+    },
+
+    crear: async (cliente) => {
+        return api.post('/clientes', cliente);
+    },
+
+    actualizar: async (id, cliente) => {
+        return api.put(`/clientes/${id}`, cliente);
+    },
+
+    eliminar: async (id) => {
+        return api.delete(`/clientes/${id}`);
+    },
+};
+*/
+
+/**
+ * Servicio para manejar las operaciones CRUD de las imágenes de productos.
+ * Cada producto puede tener múltiples imágenes asociadas en la tabla 'producto_imagenes'.
+ */
+export const productoImagenesService = {
     /**
-     * Obtiene ofertas para un producto específico
-     * @param {number} productoId - ID del producto
-     * @returns {Promise<Object|null>}
+     * Obtiene todas las imágenes de un producto específico.
+     * @param {number|string} productoId - El ID del producto.
+     * @returns {Promise<Array>} - Una promesa que se resuelve con un array de imágenes.
      */
     obtenerPorProducto: async (productoId) => {
-        const { data, error } = await aplicarVigencia(
-            supabase
-                .from('ofertas')
-                .select('*')
-                .eq('producto_id', productoId)
-                .eq('activo', true)
-        )
-            .order('descuento', { ascending: false })
-            .limit(1)
-            .single();
- 
-        if (error) {
-            // No hay oferta activa, no es un error crítico
-            return null;
-        }
- 
-        return data;
-    }
+        return api.get(`/producto_imagenes/${productoId}`);
+    },
+
+    obtenerPorProductos: async (productoIds) => {
+        if (!productoIds.length) return [];
+        const ids = productoIds.join(',');
+        return api.get(`/producto_imagenes?producto_ids=${encodeURIComponent(ids)}`);
+    },
+
+    /**
+     * Agrega una nueva imagen a un producto.
+     * @param {object} imagen - El objeto con los datos de la imagen { producto_id, url, descripcion }.
+     * @returns {Promise<object>} - Una promesa que se resuelve con la imagen creada.
+     */
+    agregar: async (imagen) => {
+        return api.post('/producto_imagenes', imagen);
+    },
+
+    /**
+     * Elimina una imagen por su ID.
+     * @param {number|string} imagenId - El ID de la imagen a eliminar.
+     * @returns {Promise<object>} - Una promesa que se resuelve con un mensaje de confirmación.
+     */
+    eliminar: async (imagenId) => {
+        return api.delete(`/producto_imagenes/${imagenId}`);
+    },
+
+    /**
+     * Actualiza la descripción de una imagen.
+     * @param {number|string} imagenId - El ID de la imagen a actualizar.
+     * @param {string} descripcion - La nueva descripción.
+     * @returns {Promise<object>} - Una promesa que se resuelve con la imagen actualizada.
+     */
+    actualizar: async (imagenId, descripcion) => {
+        return api.put(`/producto_imagenes/${imagenId}`, { descripcion });
+    },
+
+    /**
+     * Reemplaza todas las imágenes adicionales de un producto en un solo pedido.
+     * Borra las que había y guarda la lista nueva (con su orden y visibilidad).
+     * @param {number|string} productoId - El ID del producto.
+     * @param {Array} imagenes - Lista [{ url, descripcion, orden, visible }].
+     * @returns {Promise<object>} - Una promesa que se resuelve con un mensaje de confirmación.
+     */
+    reemplazar: async (productoId, imagenes) => {
+        return api.put(`/producto/${productoId}/imagenes`, { imagenes });
+    },
+};
+
+export const productoSaboresService = {
+    obtenerPorProducto: async (productoId) => {
+        return api.get(`/producto/${productoId}/sabores`);
+    },
+
+    reemplazar: async (productoId, sabores) => {
+        return api.put(`/producto/${productoId}/sabores`, { sabores });
+    },
 };
