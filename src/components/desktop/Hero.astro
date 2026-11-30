@@ -1,5 +1,17 @@
 ---
 import HeroSlider from '../ui/HeroSlider';
+
+const API_URL = import.meta.env.PUBLIC_API_URL || 'http://localhost:5000';
+
+// Si el backend falla o tarda más de 3 s, queda en null y el slider los pide solo
+let banners = null;
+try {
+  const respuesta = await fetch(`${API_URL}/banners`, { signal: AbortSignal.timeout(3000) });
+  if (respuesta.ok) {
+    const data = await respuesta.json();
+    if (Array.isArray(data)) banners = data;
+  }
+} catch {}
 ---
 
-<HeroSlider client:load />
+<HeroSlider client:load banners={banners} />

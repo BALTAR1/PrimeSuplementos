@@ -13,22 +13,28 @@ interface Banner {
   activo: boolean;
 }
 
+// Props: los banners pueden venir ya cargados desde el servidor (Astro)
+interface HeroSliderProps {
+  banners?: Banner[] | null;
+}
+
 // URL base de la API
 const API_URL = import.meta.env.PUBLIC_API_URL || 'http://localhost:5000';
 
 // Componente principal HeroSlider
-export default function HeroSlider() {
-  // Estado para los banners
-  const [banners, setBanners] = useState<Banner[]>([]);
+export default function HeroSlider({ banners: bannersIniciales = null }: HeroSliderProps) {
+  // Estado para los banners: si ya vienen del servidor, se usan de inmediato
+  const [banners, setBanners] = useState<Banner[]>(bannersIniciales ?? []);
   // Estado para el índice actual del slider
   const [currentIndex, setCurrentIndex] = useState(0);
   // Estado para saber si el mouse está sobre el slider
   const [isHovered, setIsHovered] = useState(false);
-  // Estado de carga
-  const [loading, setLoading] = useState(true);
+  // Solo hay "carga" si el servidor no pudo entregar los banners
+  const [loading, setLoading] = useState(bannersIniciales === null);
 
-  // Efecto para cargar banners desde la API al montar
+  // Efecto de respaldo: si no llegaron del servidor, los pide desde el navegador
   useEffect(() => {
+    if (bannersIniciales !== null) return; // ya los tenemos
     const cargarBanners = async () => {
       try {
         const response = await fetch(`${API_URL}/banners`);
@@ -39,7 +45,7 @@ export default function HeroSlider() {
       } catch (error) {
         // Error silencioso
       } finally {
-        setLoading(false); // Oculta spinner
+        setLoading(false); // Oculta el estado de carga
       }
     };
     cargarBanners();
@@ -71,18 +77,14 @@ export default function HeroSlider() {
     }
   }, [isHovered, nextSlide, totalSlides]);
 
-  // Si está cargando, muestra spinner
+  // Mientras carga (solo si el servidor no entregó los banners): espacio vacío con la misma altura, sin texto
   if (loading) {
     return (
-      <section className="relative w-screen overflow-hidden bg-gray-100 h-[320px] md:h-[600px]">
-        <div className="flex items-center justify-center h-full">
-          <p className="text-gray-500">Cargando banners...</p>
-        </div>
-      </section>
+      <section className="relative w-screen overflow-hidden bg-[#090909] h-[320px] md:h-[600px]" />
     );
   }
 
-  // Banners locales para mostrar mientras no haya banners configurados en la API
+  // Banner local para mostrar mientras no haya banners configurados en la API
   if (banners.length === 0) {
     return (
       <section 
@@ -118,7 +120,7 @@ export default function HeroSlider() {
   // Renderiza el slider de banners
   return (
     <section 
-      className="relative w-screen overflow-hidden bg-amber-500 h-[320px] md:h-[600px] left-1/2 right-1/2 -ml-[50vw] -mr-[50vw]"
+      className="relative w-screen overflow-hidden bg-[#090909] h-[320px] md:h-[600px] left-1/2 right-1/2 -ml-[50vw] -mr-[50vw]"
       style={{ left: '50%', right: '50%', marginLeft: '-50vw', marginRight: '-50vw' }}
       onMouseEnter={() => setIsHovered(true)}
       onMouseLeave={() => setIsHovered(false)}
@@ -128,20 +130,21 @@ export default function HeroSlider() {
         className="flex transition-transform duration-500 ease-in-out h-full"
         style={{ transform: `translateX(-${currentIndex * 100}vw)` }}
       >
-        {/* Renderiza cada banner */}
-        {banners.map((banner) => (
+        {/* Renderiza cada banner: el primero carga con prioridad, los demás esperan */}
+        {banners.map((banner, i) => (
           <div key={banner.banner_id} className="min-w-screen flex-shrink-0 h-full">
             <img
               src={banner.imagen_url}
               alt={banner.titulo || 'Banner'}
+              loading={i === 0 ? 'eager' : 'lazy'}
+              fetchPriority={i === 0 ? 'high' : 'auto'}
+              decoding="async"
               className="w-screen h-full object-contain md:object-cover md:object-center"
               style={{objectPosition: 'center top'}}
             />
           </div>
         ))}
       </div>
-
-      {/* Difuminado inferior blanco para efecto visual */}
 
       {/* Botón para ir al slide anterior */}
       <button
