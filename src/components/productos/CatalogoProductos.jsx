@@ -1,4 +1,4 @@
-import { useState, useEffect } from 'react';
+import { useState, useEffect, useRef } from 'react';
 import FilterSidebar from './FilterSidebar.jsx';
 import ProductCard from './ProductCard.jsx';
 import ComboCard from '../combos/ComboCard.jsx';
@@ -35,10 +35,13 @@ export default function CatalogoProductos({
     const [loading, setLoading] = useState(true);
     const [error, setError] = useState(null);
     
-    // Estados para modales mobile
-    const [mostrarModalOrdenar, setMostrarModalOrdenar] = useState(false);
+    // Estados para modal de filtros mobile
     const [mostrarModalFiltrar, setMostrarModalFiltrar] = useState(false);
     const [filtrosTemporales, setFiltrosTemporales] = useState(null); // Para mobile
+
+    // Buscador mobile: texto que escribe la persona + última búsqueda enviada a los filtros
+    const [textoBusqueda, setTextoBusqueda] = useState(busquedaInicial || '');
+    const ultimaBusquedaEnviada = useRef(busquedaInicial || '');
     
     // Estado de paginación y filtros
     const [paginacion, setPaginacion] = useState({
@@ -113,6 +116,26 @@ export default function CatalogoProductos({
         cargarProductos();
     }, [filtros, paginacion.paginaActual]);
 
+    // Buscador mobile: espera 400ms después de dejar de escribir y recién ahí busca
+    useEffect(() => {
+        if (textoBusqueda === ultimaBusquedaEnviada.current) return;
+
+        const temporizador = setTimeout(() => {
+            ultimaBusquedaEnviada.current = textoBusqueda;
+            handleFiltrosChange({ busqueda: textoBusqueda, pagina: 1 });
+        }, 400);
+
+        return () => clearTimeout(temporizador);
+    }, [textoBusqueda]);
+
+    // Si la búsqueda cambia desde afuera (Limpiar filtros, categoría inicial), refleja el cambio en el input
+    useEffect(() => {
+        if (filtros.busqueda !== ultimaBusquedaEnviada.current) {
+            ultimaBusquedaEnviada.current = filtros.busqueda;
+            setTextoBusqueda(filtros.busqueda);
+        }
+    }, [filtros.busqueda]);
+
     // Función para cargar productos
     const cargarProductos = async () => {
         try {
@@ -186,10 +209,21 @@ export default function CatalogoProductos({
         setPaginacion(prev => ({ ...prev, paginaActual: nuevaPagina }));
     };
 
-    // Función para cambiar ordenamiento desde modal mobile
-    const handleCambioOrdenamiento = (nuevoOrden) => {
-        handleFiltrosChange({ ordenar: nuevoOrden, pagina: 1 });
-        setMostrarModalOrdenar(false);
+    // Buscador mobile: Enter cierra el teclado y busca al instante
+    const handleSubmitBusqueda = (e) => {
+        e.preventDefault();
+        ultimaBusquedaEnviada.current = textoBusqueda;
+        handleFiltrosChange({ busqueda: textoBusqueda, pagina: 1 });
+        if (document.activeElement instanceof HTMLElement) {
+            document.activeElement.blur();
+        }
+    };
+
+    // Buscador mobile: botón X para borrar
+    const handleLimpiarBusqueda = () => {
+        setTextoBusqueda('');
+        ultimaBusquedaEnviada.current = '';
+        handleFiltrosChange({ busqueda: '', pagina: 1 });
     };
 
     return (
@@ -232,40 +266,63 @@ export default function CatalogoProductos({
                             </div>
                         </div>
 
-                        {/* Mobile Header con botones de Ordenar y Filtrar */}
+                        {/* Mobile Header con buscador y botón Filtrar */}
                         <div className="md:hidden">
+                            {/* Buscador con lupa */}
+                            <form onSubmit={handleSubmitBusqueda} className="relative mb-3">
+                                <svg
+                                    className="pointer-events-none absolute left-3 top-1/2 h-5 w-5 -translate-y-1/2 text-gray-400"
+                                    fill="none"
+                                    stroke="currentColor"
+                                    viewBox="0 0 24 24"
+                                    aria-hidden="true"
+                                >
+                                    <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M21 21l-4.35-4.35M17 10.5a6.5 6.5 0 11-13 0 6.5 6.5 0 0113 0z"/>
+                                </svg>
+                                <input
+                                    type="search"
+                                    inputMode="search"
+                                    enterKeyHint="search"
+                                    value={textoBusqueda}
+                                    onChange={(e) => setTextoBusqueda(e.target.value)}
+                                    placeholder="Buscar productos..."
+                                    aria-label="Buscar productos"
+                                    className="w-full rounded-sm border border-black/15 bg-white py-2.5 pl-10 pr-10 text-sm text-[#171717] placeholder-gray-400 outline-none focus:border-[#c68b52] [&::-webkit-search-cancel-button]:hidden"
+                                />
+                                {textoBusqueda && (
+                                    <button
+                                        type="button"
+                                        onClick={handleLimpiarBusqueda}
+                                        aria-label="Borrar búsqueda"
+                                        className="absolute right-2 top-1/2 -translate-y-1/2 p-1 text-gray-400 hover:text-[#a8763e]"
+                                    >
+                                        <svg className="h-5 w-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                            <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M6 18L18 6M6 6l12 12"/>
+                                        </svg>
+                                    </button>
+                                )}
+                            </form>
+
                             <p className="text-sm text-gray-600 mb-3">
                                 {loading 
                                     ? 'Cargando...' 
                                     : `${paginacion.total} ${paginacion.total === 1 ? 'resultado' : 'resultados'}`
                                 }
                             </p>
-                            <div className="flex gap-2">
-                                {/* Botón Ordenar */}
-                                <button 
-                                    onClick={() => setMostrarModalOrdenar(true)}
-                                    className="flex-1 flex items-center justify-center gap-2 rounded-sm border border-black/15 bg-white px-4 py-2.5 text-sm font-semibold text-[#171717] hover:border-[#c68b52] active:bg-[#f7f7f5]"
-                                >
-                                    <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                                        <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M3 4h13M3 8h9m-9 4h6m4 0l4-4m0 0l4 4m-4-4v12"/>
-                                    </svg>
-                                    <span>Ordenar</span>
-                                </button>
-                                
-                                {/* Botón Filtrar */}
-                                <button 
-                                    onClick={() => {
-                                        setFiltrosTemporales(filtros); // Inicializar con filtros actuales
-                                        setMostrarModalFiltrar(true);
-                                    }}
-                                    className="flex-1 flex items-center justify-center gap-2 rounded-sm border border-black/15 bg-white px-4 py-2.5 text-sm font-semibold text-[#171717] hover:border-[#c68b52] active:bg-[#f7f7f5]"
-                                >
-                                    <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                                        <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M3 4a1 1 0 011-1h16a1 1 0 011 1v2.586a1 1 0 01-.293.707l-6.414 6.414a1 1 0 00-.293.707V17l-4 4v-6.586a1 1 0 00-.293-.707L3.293 7.293A1 1 0 013 6.586V4z"/>
-                                    </svg>
-                                    <span>Filtrar</span>
-                                </button>
-                            </div>
+
+                            {/* Botón Filtrar */}
+                            <button 
+                                onClick={() => {
+                                    setFiltrosTemporales(filtros); // Inicializar con filtros actuales
+                                    setMostrarModalFiltrar(true);
+                                }}
+                                className="flex w-full items-center justify-center gap-2 rounded-sm border border-black/15 bg-white px-4 py-2.5 text-sm font-semibold text-[#171717] hover:border-[#c68b52] active:bg-[#f7f7f5]"
+                            >
+                                <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                    <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M3 4a1 1 0 011-1h16a1 1 0 011 1v2.586a1 1 0 01-.293.707l-6.414 6.414a1 1 0 00-.293.707V17l-4 4v-6.586a1 1 0 00-.293-.707L3.293 7.293A1 1 0 013 6.586V4z"/>
+                                </svg>
+                                <span>Filtrar</span>
+                            </button>
                         </div>
                     </div>
 
@@ -349,56 +406,6 @@ export default function CatalogoProductos({
                     )}
                 </div>
             </div>
-
-            {/* Modal de Ordenar - Mobile */}
-            {mostrarModalOrdenar && (
-                <div className="lg:hidden fixed inset-0 z-50 flex items-end justify-center bg-black bg-opacity-50" onClick={() => setMostrarModalOrdenar(false)}>
-                    <div className="w-full max-w-lg animate-slide-up rounded-t-2xl bg-[#fbfbfa]" onClick={(e) => e.stopPropagation()}>
-                        {/* Header */}
-                        <div className="flex items-center justify-between border-b border-white/10 bg-[#171717] p-4">
-                            <h3 className="text-lg font-bold uppercase tracking-wide text-white">Ordenar por</h3>
-                            <button 
-                                onClick={() => setMostrarModalOrdenar(false)}
-                                className="text-white/60 hover:text-[#c68b52]"
-                            >
-                                <svg className="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                                    <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M6 18L18 6M6 6l12 12"/>
-                                </svg>
-                            </button>
-                        </div>
-                        
-                        {/* Opciones de ordenamiento */}
-                        <div className="p-4 space-y-2 max-h-[60vh] overflow-y-auto">
-                            {[
-                                { valor: 'relevancia', texto: 'Más relevantes' },
-                                { valor: 'nombre', texto: 'Nombre (A-Z)' },
-                                { valor: 'precio_asc', texto: 'Menor precio' },
-                                { valor: 'precio_desc', texto: 'Mayor precio' },
-                                { valor: 'recientes', texto: 'Más recientes' }
-                            ].map(opcion => (
-                                <button
-                                    key={opcion.valor}
-                                    onClick={() => handleCambioOrdenamiento(opcion.valor)}
-                                    className={`w-full text-left px-4 py-3 rounded-lg transition-colors ${
-                                        filtros.ordenar === opcion.valor 
-                                            ? 'bg-[#f7f7f5] text-[#a8763e] font-semibold'
-                                            : 'hover:bg-gray-50 text-gray-700'
-                                    }`}
-                                >
-                                    <div className="flex items-center justify-between">
-                                        <span>{opcion.texto}</span>
-                                        {filtros.ordenar === opcion.valor && (
-                                            <svg className="h-5 w-5 text-[#a8763e]" fill="currentColor" viewBox="0 0 20 20">
-                                                <path fillRule="evenodd" d="M16.707 5.293a1 1 0 010 1.414l-8 8a1 1 0 01-1.414 0l-4-4a1 1 0 011.414-1.414L8 12.586l7.293-7.293a1 1 0 011.414 0z" clipRule="evenodd"/>
-                                            </svg>
-                                        )}
-                                    </div>
-                                </button>
-                            ))}
-                        </div>
-                    </div>
-                </div>
-            )}
 
             {/* Modal de Filtros - Mobile */}
             {mostrarModalFiltrar && (

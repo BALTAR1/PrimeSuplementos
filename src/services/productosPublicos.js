@@ -52,6 +52,89 @@ const aplanarMarca = (producto) => {
     const { marcas, ...resto } = producto;
     return { ...resto, marca: marcas?.nombre || null };
 };
+
+// ---------------------------------------------------------------------------
+// Ayudas para el buscador
+// ---------------------------------------------------------------------------
+
+/**
+ * Saca caracteres que rompen los filtros de Supabase (comas, paréntesis, comillas, %, *)
+ */
+const limpiarTermino = (termino) => termino.replace(/[,()%*\\"]/g, ' ').trim();
+
+/**
+ * Pasa a minúsculas y quita tildes, para comparar "Proteína" con "proteina"
+ */
+const normalizar = (texto) => String(texto || '')
+    .normalize('NFD')
+    .replace(/[\u0300-\u036f]/g, '')
+    .toLowerCase();
+
+/**
+ * true si alguna palabra del texto EMPIEZA con el término.
+ * Ej: "Star Nutrition" + "star" → true, "nut" → true, "tion" → false
+ */
+const empiezaPalabra = (texto, termino) => {
+    const buscado = normalizar(termino);
+    return normalizar(texto)
+        .split(/\s+/)
+        .some(palabra => palabra.startsWith(buscado));
+};
+
+/**
+ * Lista de marcas: se pide UNA sola vez y se guarda, así buscar no hace consultas extra
+ */
+let marcasEnMemoria = null;
+const obtenerMarcasEnMemoria = async () => {
+    if (marcasEnMemoria) return marcasEnMemoria;
+    const { data, error } = await supabase.from('marcas').select('marca_id, nombre');
+    if (error || !data) return [];
+    marcasEnMemoria = data;
+    return data;
+};
+
+/**
+ * Condiciones para UNA palabra de la lupa: el nombre del producto o la marca
+ * deben EMPEZAR con esa palabra (no se mira la descripción).
+ * Para el nombre: "star..." al inicio, o " star..." después de un espacio.
+ */
+const condicionesEmpiezaCon = (termino, marcas) => {
+    const condiciones = [
+        `nombre.ilike.${termino}*`,
+        `nombre.ilike."* ${termino}*"`
+    ];
+
+    const ids = marcas
+        .filter(marca => empiezaPalabra(marca.nombre, termino))
+        .map(marca => marca.marca_id);
+
+    if (ids.length > 0) {
+        condiciones.push(`marca_id.in.(${ids.join(',')})`);
+    }
+
+    return condiciones;
+};
+
+/**
+ * Condiciones para búsquedas con comas (palabras clave de categoría):
+ * el texto puede estar en cualquier parte del nombre, la descripción o la marca.
+ */
+const condicionesContiene = (termino, marcas) => {
+    const condiciones = [
+        `nombre.ilike.*${termino}*`,
+        `descripcion.ilike.*${termino}*`
+    ];
+
+    const ids = marcas
+        .filter(marca => normalizar(marca.nombre).includes(normalizar(termino)))
+        .map(marca => marca.marca_id);
+
+    if (ids.length > 0) {
+        condiciones.push(`marca_id.in.(${ids.join(',')})`);
+    }
+
+    return condiciones;
+};
  
 /**
  * Servicio para consultas públicas de productos
@@ -67,7 +150,7 @@ export const productosPublicosService = {
      * @param {number[]} opciones.marca_ids - IDs de marcas para filtrar
      * @param {number} opciones.precioMin - Precio mínimo
      * @param {number} opciones.precioMax - Precio máximo
-     * @param {string} opciones.busqueda - Texto de búsqueda en nombre/descripción
+     * @param {string} opciones.busqueda - Texto de búsqueda (nombre o marca, por comienzo de palabra)
      * @param {string} opciones.ordenar - Campo para ordenar (nombre, precio, created_at)
      * @param {boolean} opciones.ordenAsc - true = ascendente, false = descendente
      * @param {boolean} opciones.soloOfertas - true = solo productos con ofertas activas
@@ -153,20 +236,25 @@ export const productosPublicosService = {
         }
  
         if (busqueda && busqueda.trim() !== '') {
-            // Búsqueda en nombre o descripción (case insensitive)
-            // Si busqueda contiene comas, dividir y crear múltiples condiciones OR
-            const palabras = busqueda.split(',').map(p => p.trim()).filter(p => p !== '');
- 
-            if (palabras.length > 1) {
-                // Múltiples palabras: crear condición OR para cada una
-                const condiciones = palabras.flatMap(palabra => [
-                    `nombre.ilike.%${palabra}%`,
-                    `descripcion.ilike.%${palabra}%`
-                ]);
-                query = query.or(condiciones.join(','));
+            const marcas = await obtenerMarcasEnMemoria();
+
+            if (busqueda.includes(',')) {
+                // Con comas (palabras clave de categoría): alcanza con que coincida CUALQUIERA,
+                // en cualquier parte del nombre, la descripción o la marca
+                const frases = busqueda.split(',').map(limpiarTermino).filter(p => p !== '');
+                if (frases.length > 0) {
+                    const condiciones = frases.flatMap(frase => condicionesContiene(frase, marcas));
+                    query = query.or(condiciones.join(','));
+                }
             } else {
-                // Una sola palabra
-                query = query.or(`nombre.ilike.%${busqueda}%,descripcion.ilike.%${busqueda}%`);
+                // Sin comas (lupa y buscador lateral): TODAS las palabras deben coincidir,
+                // cada una con el COMIENZO de una palabra del nombre o de la marca.
+                // Ej: "star" → marca Star Nutrition · "star nut" → también Star Nutrition
+                //     "gold whey" → whey de la marca Gold
+                const palabras = limpiarTermino(busqueda).split(/\s+/).filter(p => p !== '');
+                palabras.forEach((palabra) => {
+                    query = query.or(condicionesEmpiezaCon(palabra, marcas).join(','));
+                });
             }
         }
  
