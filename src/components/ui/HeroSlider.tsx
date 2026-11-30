@@ -1,5 +1,5 @@
-// Importa hooks de React para estado y efectos
-import { useState, useEffect, useCallback } from 'react';
+// Importa hooks de React para estado, efectos y referencias
+import { useState, useEffect, useCallback, useRef } from 'react';
 // Importa íconos para navegación del slider
 import { ChevronLeft, ChevronRight } from 'lucide-react';
 
@@ -29,6 +29,14 @@ export default function HeroSlider({ banners: bannersIniciales = null }: HeroSli
   const [currentIndex, setCurrentIndex] = useState(0);
   // Estado para saber si el mouse está sobre el slider
   const [isHovered, setIsHovered] = useState(false);
+  // Controla que el texto y la imagen del banner local aparezcan juntos
+  const [imagenLista, setImagenLista] = useState(false);
+  const imagenRef = useRef<HTMLImageElement>(null);
+
+  // Cubre el caso en que la imagen ya cargó antes de que React se active
+  useEffect(() => {
+    if (imagenRef.current?.complete) setImagenLista(true);
+  }, []);
 
   // Efecto de respaldo: si no llegaron del servidor, los pide desde el navegador
   useEffect(() => {
@@ -68,13 +76,13 @@ export default function HeroSlider({ banners: bannersIniciales = null }: HeroSli
     }
   }, [isHovered, nextSlide, totalSlides]);
 
-  // Banner local: se muestra desde el primer instante si no hay banners de la API
+  // Banner local: se muestra si no hay banners de la API
   if (banners.length === 0) {
     return (
       <section className="relative w-screen overflow-hidden bg-[#090909] h-[440px] md:h-[650px]">
         <div className="max-w-7xl mx-auto px-6 md:px-12 h-full relative z-10">
           <div className="absolute inset-0 bg-[radial-gradient(circle_at_70%_40%,rgba(168,118,62,0.3),transparent_38%)]" />
-          <div className="grid grid-cols-1 md:grid-cols-2 gap-8 items-center h-full">
+          <div className={`grid grid-cols-1 md:grid-cols-2 gap-8 items-center h-full transition-opacity duration-300 ${imagenLista ? 'opacity-100' : 'opacity-0'}`}>
             <div className="relative text-center md:text-left order-2 md:order-1">
               <p className="text-[#c68b52] font-bold uppercase tracking-[0.3em] text-xs md:text-sm mb-5">Prime Suplementos</p>
               <h1 className="text-4xl md:text-6xl lg:text-7xl font-black text-white mb-5 leading-[0.95] uppercase">
@@ -86,9 +94,12 @@ export default function HeroSlider({ banners: bannersIniciales = null }: HeroSli
             </div>
             <div className="order-1 md:order-2 relative flex justify-center items-center">
               <img
+                ref={imagenRef}
                 src="/images/ShakerHeader%20.png"
                 alt="Shaker de proteína"
                 fetchPriority="high"
+                onLoad={() => setImagenLista(true)}
+                onError={() => setImagenLista(true)}
                 className="relative z-10 w-56 h-56 md:w-96 md:h-96 lg:w-[500px] lg:h-[500px] object-contain drop-shadow-[0_20px_40px_rgba(0,0,0,0.5)]"
               />
             </div>

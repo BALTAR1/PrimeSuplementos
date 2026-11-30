@@ -27,6 +27,10 @@ const canonical = new URL(Astro.url.pathname, Astro.site);
 		<title>{title}</title>
 		<meta name="description" content={description} />
 		<link rel="canonical" href={canonical} />
+		<!-- Precarga la imagen del banner solo en la página de inicio -->
+		{Astro.url.pathname === '/' && (
+			<link rel="preload" as="image" href="/images/ShakerHeader%20.png" fetchpriority="high" />
+		)}
 		<meta property="og:title" content={title} />
 		<meta property="og:description" content={description} />
 		<meta property="og:type" content="website" />
