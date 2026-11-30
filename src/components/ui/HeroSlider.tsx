@@ -29,8 +29,6 @@ export default function HeroSlider({ banners: bannersIniciales = null }: HeroSli
   const [currentIndex, setCurrentIndex] = useState(0);
   // Estado para saber si el mouse está sobre el slider
   const [isHovered, setIsHovered] = useState(false);
-  // Solo hay "carga" si el servidor no pudo entregar los banners
-  const [loading, setLoading] = useState(bannersIniciales === null);
 
   // Efecto de respaldo: si no llegaron del servidor, los pide desde el navegador
   useEffect(() => {
@@ -40,12 +38,10 @@ export default function HeroSlider({ banners: bannersIniciales = null }: HeroSli
         const response = await fetch(`${API_URL}/banners`);
         if (response.ok) {
           const data = await response.json();
-          setBanners(data); // Guarda banners en estado
+          if (Array.isArray(data)) setBanners(data); // Guarda banners en estado
         }
       } catch (error) {
-        // Error silencioso
-      } finally {
-        setLoading(false); // Oculta el estado de carga
+        // Error silencioso: queda el banner local
       }
     };
     cargarBanners();
@@ -64,11 +60,6 @@ export default function HeroSlider({ banners: bannersIniciales = null }: HeroSli
     setCurrentIndex((prev) => (prev - 1 + totalSlides) % totalSlides);
   }, [totalSlides]);
 
-  // Función para ir a un slide específico
-  const goToSlide = (index: number) => {
-    setCurrentIndex(index);
-  };
-
   // Efecto para auto-slide cada 3 segundos si no está el mouse encima
   useEffect(() => {
     if (!isHovered && totalSlides > 0) {
@@ -77,39 +68,29 @@ export default function HeroSlider({ banners: bannersIniciales = null }: HeroSli
     }
   }, [isHovered, nextSlide, totalSlides]);
 
-  // Mientras carga (solo si el servidor no entregó los banners): espacio vacío con la misma altura, sin texto
-  if (loading) {
-    return (
-      <section className="relative w-screen overflow-hidden bg-[#090909] h-[320px] md:h-[600px]" />
-    );
-  }
-
-  // Banner local para mostrar mientras no haya banners configurados en la API
+  // Banner local: se muestra desde el primer instante si no hay banners de la API
   if (banners.length === 0) {
     return (
-      <section 
-        className="relative w-screen overflow-hidden bg-[#090909] h-[440px] md:h-[650px]"
-        onMouseEnter={() => setIsHovered(true)}
-        onMouseLeave={() => setIsHovered(false)}
-      >
-        <div className="flex h-full transition-transform duration-700 ease-in-out" style={{ transform: `translateX(-${currentIndex * 100}vw)` }}>
-          <div className="min-w-full h-full flex-shrink-0">
-            <div className="max-w-7xl mx-auto px-6 md:px-12 h-full relative z-10">
-              <div className="absolute inset-0 bg-[radial-gradient(circle_at_70%_40%,rgba(168,118,62,0.3),transparent_38%)]" />
-              <div className="grid grid-cols-1 md:grid-cols-2 gap-8 items-center h-full">
-                <div className="relative text-center md:text-left order-2 md:order-1">
-                  <p className="text-[#c68b52] font-bold uppercase tracking-[0.3em] text-xs md:text-sm mb-5">Prime Suplementos</p>
-                  <h1 className="text-4xl md:text-6xl lg:text-7xl font-black text-white mb-5 leading-[0.95] uppercase">
-                    Potenciá tu
-                    <span className="block text-[#c68b52]">rendimiento</span>
-                  </h1>
-                  <p className="text-base md:text-xl text-white/65 max-w-lg mb-8">Suplementación de calidad para acompañar cada objetivo.</p>
-                  <a href="/productos" className="inline-block bg-[#a8763e] hover:bg-[#c68b52] text-white px-7 py-3 rounded-sm font-bold uppercase tracking-wider transition-colors">Ver productos</a>
-                </div>
-                <div className="order-1 md:order-2 relative flex justify-center items-center">
-                  <img src="/images/ShakerHeader%20.png" alt="Shaker de proteína" className="relative z-10 w-56 h-56 md:w-96 md:h-96 lg:w-[500px] lg:h-[500px] object-contain drop-shadow-[0_20px_40px_rgba(0,0,0,0.5)]" />
-                </div>
-              </div>
+      <section className="relative w-screen overflow-hidden bg-[#090909] h-[440px] md:h-[650px]">
+        <div className="max-w-7xl mx-auto px-6 md:px-12 h-full relative z-10">
+          <div className="absolute inset-0 bg-[radial-gradient(circle_at_70%_40%,rgba(168,118,62,0.3),transparent_38%)]" />
+          <div className="grid grid-cols-1 md:grid-cols-2 gap-8 items-center h-full">
+            <div className="relative text-center md:text-left order-2 md:order-1">
+              <p className="text-[#c68b52] font-bold uppercase tracking-[0.3em] text-xs md:text-sm mb-5">Prime Suplementos</p>
+              <h1 className="text-4xl md:text-6xl lg:text-7xl font-black text-white mb-5 leading-[0.95] uppercase">
+                Potenciá tu
+                <span className="block text-[#c68b52]">rendimiento</span>
+              </h1>
+              <p className="text-base md:text-xl text-white/65 max-w-lg mb-8">Suplementación de calidad para acompañar cada objetivo.</p>
+              <a href="/productos" className="inline-block bg-[#a8763e] hover:bg-[#c68b52] text-white px-7 py-3 rounded-sm font-bold uppercase tracking-wider transition-colors">Ver productos</a>
+            </div>
+            <div className="order-1 md:order-2 relative flex justify-center items-center">
+              <img
+                src="/images/ShakerHeader%20.png"
+                alt="Shaker de proteína"
+                fetchPriority="high"
+                className="relative z-10 w-56 h-56 md:w-96 md:h-96 lg:w-[500px] lg:h-[500px] object-contain drop-shadow-[0_20px_40px_rgba(0,0,0,0.5)]"
+              />
             </div>
           </div>
         </div>
@@ -169,7 +150,6 @@ export default function HeroSlider({ banners: bannersIniciales = null }: HeroSli
       >
         <ChevronRight className="w-6 h-6 text-gray-800" />
       </button>
-      
     </section>
   );
 }
