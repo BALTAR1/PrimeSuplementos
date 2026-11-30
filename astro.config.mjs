@@ -7,7 +7,7 @@ import sitemap from '@astrojs/sitemap';
 
 // https://astro.build/config
 export default defineConfig({
-  site: 'https://primesuplementos.com.ar',
+  site: 'https://www.primesuplementos.com.ar',
   output: 'server',
   adapter: vercel(),
 
