@@ -64,7 +64,9 @@ try {
     
     {/* Versión Desktop (oculta en mobile) */}
     <div class="hidden md:block">
-        <Hero />
+        <div class="hero-reveal">
+            <Hero />
+        </div>
         <div class="scroll-reveal">
             <Categorias />
         </div>
@@ -84,7 +86,9 @@ try {
 
     {/* Versión Mobile (oculta en desktop) */}
     <div class="block md:hidden">
-        <HeroMobile />
+        <div class="hero-reveal">
+            <HeroMobile />
+        </div>
         <div class="scroll-reveal">
             <CategoriasMobile />
         </div>
@@ -115,6 +119,22 @@ try {
     .scroll-reveal.revealed {
         opacity: 1;
         transform: translateY(0);
+    }
+
+    /* Mismo efecto para el hero, apenas se abre la página */
+    .hero-reveal {
+        animation: hero-reveal 0.8s ease-out backwards;
+    }
+
+    @keyframes hero-reveal {
+        from {
+            opacity: 0;
+            transform: translateY(50px);
+        }
+        to {
+            opacity: 1;
+            transform: translateY(0);
+        }
     }
 </style>
 
