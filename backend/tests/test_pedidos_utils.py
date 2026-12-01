@@ -8,6 +8,7 @@ class PedidosUtilsTests(unittest.TestCase):
         pedido = preparar_pedido({
             'items': [
                 {
+                    'producto_id': 7,
                     'nombre': 'Proteína',
                     'cantidad': 2,
                     'precio': 12500,
@@ -29,6 +30,8 @@ class PedidosUtilsTests(unittest.TestCase):
 
         self.assertEqual(pedido['total'], 55000.50)
         self.assertEqual(pedido['detalle'][0]['subtotal'], '25000.00')
+        self.assertEqual(pedido['detalle'][0]['producto_id'], 7)
+        self.assertEqual(pedido['detalle'][1]['combo_id'], 9)
         self.assertEqual(pedido['detalle'][0]['caracteristicas'], {'sabor': 'Vainilla'})
         self.assertEqual(pedido['detalle'][1]['tipo'], 'combo')
         self.assertEqual(pedido['detalle'][1]['componentes'][0]['nombre'], 'Creatina')
@@ -53,6 +56,7 @@ class PedidosUtilsTests(unittest.TestCase):
             ESTADOS_PEDIDO,
             (
                 'Pendiente de confirmación',
+                'Pendiente de pago',
                 'En preparación',
                 'Entregado',
                 'Cancelado',

@@ -1,6 +1,8 @@
 import { supabase } from '../lib/supabaseCliente.js';
 
-const API_URL = import.meta.env.PUBLIC_API_URL || 'http://localhost:5000';
+const API_URL = (
+  import.meta.env.PUBLIC_API_URL || 'http://localhost:5000'
+).replace(/\/+$/, '');
 const TOKEN_KEY = 'supabase_token';
 let renovacionEnCurso = null;
 
@@ -63,11 +65,20 @@ export async function apiRequest(path, options = {}) {
     if (tokenActual) headers.set('Authorization', `Bearer ${tokenActual}`);
     return fetch(`${API_URL}${path}`, { ...options, headers });
   };
+  const enviarConManejoDeRed = async (tokenActual) => {
+    try {
+      return await enviar(tokenActual);
+    } catch (error) {
+      throw new Error(
+        'No se pudo conectar con el backend. Verificá que esté publicado y que PUBLIC_API_URL en Vercel apunte a su URL HTTPS, no a localhost.',
+      );
+    }
+  };
 
-  let response = await enviar(token);
+  let response = await enviarConManejoDeRed(token);
   if (response.status === 401 && token) {
     const tokenNuevo = await renovarToken();
-    if (tokenNuevo) response = await enviar(tokenNuevo);
+    if (tokenNuevo) response = await enviarConManejoDeRed(tokenNuevo);
     if (response.status === 401) {
       await cerrarSesionPorVencimiento();
       throw new Error('Tu sesión venció. Volvé a iniciar sesión.');

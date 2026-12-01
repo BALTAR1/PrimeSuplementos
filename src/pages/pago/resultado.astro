@@ -1,0 +1,32 @@
+---
+import Layout from '../../layouts/Layout.astro';
+import Nav from '../../components/ui/Nav.astro';
+import NavMobile from '../../mobile/NavMobile.astro';
+import MenuBurger from '../../mobile/MenuBurger.astro';
+---
+
+<Layout title="Resultado del pago - Prime Suplementos">
+  <div class="hidden md:block">
+    <Nav />
+  </div>
+  <div class="block md:hidden">
+    <NavMobile />
+  </div>
+  <MenuBurger />
+
+  <main class="min-h-[60vh] px-4 py-16">
+    <section class="mx-auto max-w-xl rounded-lg border border-gray-200 bg-white p-8 text-center shadow-sm">
+      <h1 class="mb-4 text-2xl font-bold text-gray-900">Volviste de Mercado Pago</h1>
+      <p class="mb-6 text-gray-600">
+        La confirmación definitiva del cobro se procesa de forma segura en el servidor.
+        Si el pago quedó pendiente o fue rechazado, podés volver al carrito e intentarlo nuevamente.
+      </p>
+      <a
+        href="/carrito"
+        class="inline-block rounded-lg bg-amber-500 px-6 py-3 font-semibold text-white transition-colors hover:bg-amber-600"
+      >
+        Volver al carrito
+      </a>
+    </section>
+  </main>
+</Layout>

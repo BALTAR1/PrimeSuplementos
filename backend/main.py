@@ -35,6 +35,7 @@ app.register_blueprint(oferta_bp)
 app.register_blueprint(banner_bp)
 app.register_blueprint(ventas_bp)
 app.register_blueprint(pedidos_bp)
+# El blueprint de pagos queda sin registrar mientras la integración esté en pausa.
 
 # Configurar CORS para permitir solicitudes desde el frontend
 CORS(app, resources={

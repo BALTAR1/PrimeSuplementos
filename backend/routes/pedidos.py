@@ -66,7 +66,7 @@ def listar_pedidos():
 def actualizar_pedido(pedido_id):
     payload = request.get_json(silent=True)
     estado = payload.get('estado') if isinstance(payload, dict) else None
-    if estado not in ESTADOS_PEDIDO:
+    if estado not in ESTADOS_PEDIDO or estado == ESTADOS_PEDIDO[1]:
         return jsonify({'error': 'El estado del pedido no es válido.'}), 400
 
     try:

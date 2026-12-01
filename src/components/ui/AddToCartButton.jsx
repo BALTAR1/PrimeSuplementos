@@ -22,7 +22,7 @@ export default function AddToCartButton({
 
     // Construye el objeto del producto para el carrito
     const itemCarrito = {
-      producto_id: producto.id,
+      producto_id: producto.producto_id ?? producto.id,
       nombre: producto.nombre,
       precio: producto.precio_con_descuento || producto.precio, // Usa precio con descuento si existe
       imagen: producto.imagen_url,

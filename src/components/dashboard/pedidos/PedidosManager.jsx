@@ -7,6 +7,7 @@ import {
 
 const estados = [
   'Pendiente de confirmación',
+  'Pendiente de pago',
   'En preparación',
   'Entregado',
   'Cancelado',
@@ -186,7 +187,13 @@ export default function PedidosManager() {
                       className="mt-1 block w-full rounded border border-gray-300 bg-white px-3 py-2 text-sm font-normal normal-case tracking-normal text-gray-800 disabled:opacity-50"
                     >
                       {estados.map((estado) => (
-                        <option key={estado} value={estado}>{estado}</option>
+                        <option
+                          key={estado}
+                          value={estado}
+                          disabled={estado === 'Pendiente de pago'}
+                        >
+                          {estado}
+                        </option>
                       ))}
                     </select>
                   </label>

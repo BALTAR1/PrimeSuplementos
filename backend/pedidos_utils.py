@@ -5,6 +5,7 @@ CENTAVO = Decimal('0.01')
 TOTAL_MAXIMO = Decimal('9999999999.99')
 ESTADOS_PEDIDO = (
     'Pendiente de confirmación',
+    'Pendiente de pago',
     'En preparación',
     'Entregado',
     'Cancelado',
@@ -47,6 +48,20 @@ def _cantidad(valor, campo):
     ):
         raise ValueError(f'La cantidad de {campo} no es válida.')
     return int(cantidad)
+
+
+def _identificador(valor, campo):
+    if valor is None:
+        return None
+    if isinstance(valor, bool):
+        raise ValueError(f'El identificador de {campo} no es válido.')
+    try:
+        identificador = int(valor)
+    except (InvalidOperation, TypeError, ValueError):
+        raise ValueError(f'El identificador de {campo} no es válido.') from None
+    if identificador < 1 or str(identificador) != str(valor).strip():
+        raise ValueError(f'El identificador de {campo} no es válido.')
+    return identificador
 
 
 def _caracteristicas(valor):
@@ -103,18 +118,27 @@ def preparar_pedido(payload):
         nombre = _texto_requerido(item.get('nombre'), f'nombre del producto {indice}', 200)
         cantidad = _cantidad(item.get('cantidad'), nombre)
         precio = _importe(item.get('precio'), nombre)
+        producto_id = _identificador(item.get('producto_id'), 'producto')
+        combo_id = _identificador(item.get('combo_id'), 'combo')
+        if producto_id is not None and combo_id is not None:
+            raise ValueError('Cada artículo debe ser un producto o un combo.')
         subtotal = (precio * cantidad).quantize(CENTAVO, rounding=ROUND_HALF_UP)
         total += subtotal
 
-        detalle.append({
+        item_detalle = {
             'nombre': nombre,
             'cantidad': cantidad,
             'precio': str(precio),
             'subtotal': str(subtotal),
-            'tipo': 'combo' if item.get('combo_id') is not None else 'producto',
+            'tipo': 'combo' if combo_id is not None else 'producto',
             'caracteristicas': _caracteristicas(item.get('caracteristicas')),
             'componentes': _componentes(item.get('productos')),
-        })
+        }
+        if producto_id is not None:
+            item_detalle['producto_id'] = producto_id
+        if combo_id is not None:
+            item_detalle['combo_id'] = combo_id
+        detalle.append(item_detalle)
 
     if total > TOTAL_MAXIMO:
         raise ValueError('El total del pedido supera el límite permitido.')

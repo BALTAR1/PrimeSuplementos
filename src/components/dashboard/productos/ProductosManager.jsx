@@ -62,6 +62,7 @@ export default function ProductosManager() {
     const [busqueda, setBusqueda] = useState(''); // Término de búsqueda
     const [ordenProductos, setOrdenProductos] = useState('categoria'); // Orden principal del listado
     const [categoriaSeleccionada, setCategoriaSeleccionada] = useState('todas'); // Filtro por categoría
+    const [filtroDisponibilidad, setFiltroDisponibilidad] = useState('todos');
     const [categorias, setCategorias] = useState([]); // Lista de categorías
     const [loading, setLoading] = useState(true); // Estado de carga
     const [guardando, setGuardando] = useState(false); // Evita guardar dos veces el mismo formulario
@@ -233,7 +234,7 @@ export default function ProductosManager() {
         }
     }, []);
 
-    // Filtra productos cuando cambia la búsqueda
+    // Filtra productos cuando cambia alguno de los criterios
     useEffect(() => {
         let listaFiltrada = productos;
 
@@ -248,11 +249,20 @@ export default function ProductosManager() {
         // Aplicar búsqueda si hay texto
         if (busqueda.trim()) {
             const busquedaLower = busqueda.toLowerCase();
-            listaFiltrada = productos.filter(producto =>
+            listaFiltrada = listaFiltrada.filter(producto =>
                 producto.nombre?.toLowerCase().includes(busquedaLower) ||
                 obtenerNombreMarca(producto).toLowerCase().includes(busquedaLower) ||
                 obtenerNombreCategoria(producto.categoria_id).toLowerCase().includes(busquedaLower)
             );
+        }
+
+        if (filtroDisponibilidad !== 'todos') {
+            listaFiltrada = listaFiltrada.filter((producto) => {
+                const stock = Number(producto.stock);
+                return filtroDisponibilidad === 'sin-stock'
+                    ? Number.isFinite(stock) && stock <= 0
+                    : Number.isFinite(stock) && stock > 0;
+            });
         }
         
         // Ordena por categoría y usa el ID como desempate para mantener un orden estable.
@@ -276,7 +286,7 @@ export default function ProductosManager() {
         });
         
         setProductosFiltrados(listaOrdenada);
-    }, [busqueda, productos, categorias, ordenProductos, categoriaSeleccionada]);
+    }, [busqueda, productos, categorias, ordenProductos, categoriaSeleccionada, filtroDisponibilidad]);
 
     // Función para cargar productos y categorías desde la API
     async function cargarDatos(mostrarSpinner = true) {
@@ -670,7 +680,7 @@ export default function ProductosManager() {
                     + Nuevo Producto
                 </Button>
 
-                <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-[auto_auto_1fr]">
+                <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-[auto_auto_auto_1fr]">
                     {/* Selector de filtro por categoría */}
                     <div className="flex min-w-0 flex-col gap-1">
                         <label htmlFor="filtro-categoria" className="text-sm font-medium text-gray-700">Filtrar por categoría</label>
@@ -687,6 +697,20 @@ export default function ProductosManager() {
                                 </option>
                             ))}
                             <option value="sin-categoria">Sin categoría</option>
+                        </select>
+                    </div>
+
+                    <div className="flex min-w-0 flex-col gap-1">
+                        <label htmlFor="filtro-disponibilidad" className="text-sm font-medium text-gray-700">Disponibilidad</label>
+                        <select
+                            id="filtro-disponibilidad"
+                            value={filtroDisponibilidad}
+                            onChange={(e) => setFiltroDisponibilidad(e.target.value)}
+                            className="w-full min-w-0 border border-gray-300 rounded-lg px-3 py-2 text-sm focus:ring-2 focus:ring-blue-500 focus:border-transparent"
+                        >
+                            <option value="todos">Todos los productos</option>
+                            <option value="sin-stock">Sin stock</option>
+                            <option value="con-stock">Con stock</option>
                         </select>
                     </div>
 

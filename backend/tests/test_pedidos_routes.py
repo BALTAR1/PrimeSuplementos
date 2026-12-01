@@ -45,7 +45,7 @@ class PedidosRoutesTests(unittest.TestCase):
             with self.app.test_request_context(
                 '/pedidos/admin/1',
                 method='PUT',
-                json={'estado': ESTADOS_PEDIDO[1]},
+                json={'estado': ESTADOS_PEDIDO[2]},
             ):
                 respuesta, estado = actualizar_pedido.__wrapped__(1)
 
@@ -60,6 +60,17 @@ class PedidosRoutesTests(unittest.TestCase):
 
         self.assertEqual(estado, 200)
         self.assertEqual(respuesta.get_json()['mensaje'], 'Pedido eliminado.')
+
+    def test_no_permite_marcar_pendiente_de_pago_manualmente(self):
+        with self.app.test_request_context(
+            '/pedidos/admin/1',
+            method='PUT',
+            json={'estado': ESTADOS_PEDIDO[1]},
+        ):
+            respuesta, estado = actualizar_pedido.__wrapped__(1)
+
+        self.assertEqual(estado, 400)
+        self.assertIn('estado', respuesta.get_json()['error'])
 
 
 if __name__ == '__main__':

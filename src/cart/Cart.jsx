@@ -323,7 +323,7 @@ export default function Cart() {
                 type="button"
                 onClick={handleEnviarPedido}
                 disabled={enviandoPedido}
-                className="block w-full bg-green-600 text-white px-4 md:px-6 py-3 md:py-4 rounded-lg font-semibold text-center hover:bg-green-700 transition-colors mb-2 md:mb-3 text-sm md:text-base"
+                className="block w-full bg-green-600 text-white px-4 md:px-6 py-3 md:py-4 rounded-lg font-semibold text-center hover:bg-green-700 transition-colors disabled:opacity-60 disabled:cursor-not-allowed mb-2 md:mb-3 text-sm md:text-base"
               >
                 {enviandoPedido ? 'Generando pedido...' : 'Enviar Pedido por WhatsApp'}
               </button>
