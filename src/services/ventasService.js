@@ -5,7 +5,8 @@ export function obtenerMesesVentas() {
 }
 
 export function obtenerAnalisisVentas(mes, comparar) {
-  const params = new URLSearchParams({ mes, comparar });
+  const params = new URLSearchParams({ mes });
+  if (comparar) params.set('comparar', comparar);
   return apiRequest(`/ventas/analisis?${params}`);
 }
 

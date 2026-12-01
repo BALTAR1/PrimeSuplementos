@@ -58,6 +58,8 @@ export default function VentasManager() {
   const [anio, setAnio] = useState('');
   const [analisis, setAnalisis] = useState(null);
   const [analisisAnual, setAnalisisAnual] = useState(null);
+  const [mostrarDiezProductosAnuales, setMostrarDiezProductosAnuales] = useState(false);
+  const [mostrarResumenAnual, setMostrarResumenAnual] = useState(true);
   const [cargando, setCargando] = useState(true);
   const [cargandoAnual, setCargandoAnual] = useState(true);
   const [cargandoArchivo, setCargandoArchivo] = useState(false);
@@ -76,17 +78,12 @@ export default function VentasManager() {
         if (!vigente) return;
         const mesInicial = meses[0] || mesActual();
         setMesesDisponibles(meses);
-        setMes(mesInicial);
-        setMesComparacion(mesAnterior(mesInicial));
         setAnio(mesInicial.slice(0, 4));
       })
       .catch((error) => {
         if (vigente) {
           setErrorAnalisis(error.message);
-          const inicial = mesActual();
-          setMes(inicial);
-          setMesComparacion(mesAnterior(inicial));
-          setAnio(inicial.slice(0, 4));
+          setAnio(mesActual().slice(0, 4));
         }
       });
 
@@ -96,7 +93,7 @@ export default function VentasManager() {
   }, []);
 
   useEffect(() => {
-    if (!mes || !mesComparacion) return undefined;
+    if (!mes) return undefined;
     let vigente = true;
     setCargando(true);
     setErrorAnalisis('');
@@ -125,6 +122,7 @@ export default function VentasManager() {
     let vigente = true;
     setCargandoAnual(true);
     setErrorAnual('');
+    setMostrarDiezProductosAnuales(false);
 
     obtenerAnalisisAnualVentas(anio)
       .then((resultado) => {
@@ -221,11 +219,20 @@ export default function VentasManager() {
     <div className="space-y-6">
       <section className="rounded-lg border border-gray-200 bg-gray-50 p-4 md:p-6">
         <h2 className="text-lg font-bold text-gray-800">Importar ventas desde Excel</h2>
-        <p className="mt-1 text-sm text-gray-600">
-          Sube el archivo .xlsx con las columnas SUPLEMENTOS, COSTO y $ VENTA.
-          Selecciona el mes/año al que corresponde el archivo. Si falta FECHA DE PAGO, se asignará el primer día de ese mes.
-          Las filas incompletas o inválidas se omiten. Cada fila válida cuenta como una unidad.
-        </p>
+        <details className="mt-1 text-sm text-gray-600">
+          <summary className="cursor-pointer font-medium text-gray-700">
+            Ver instrucciones de importación
+          </summary>
+          <p className="mt-2">
+            Sube el archivo .xlsx con las columnas SUPLEMENTOS, COSTO y $ VENTA.
+            Selecciona el mes/año al que corresponde el archivo. Si falta FECHA DE PAGO, se asignará el primer día de ese mes.
+            Las filas incompletas o inválidas se omiten. Cada fila válida cuenta como una unidad.
+          </p>
+          <p className="mt-2 text-xs">
+            El sistema detendrá la importación si encuentra fechas fuera del mes elegido para que puedas corregirlas.
+            Ese mes también se usa como respaldo para filas sin fecha. Los archivos idénticos no se pueden importar dos veces.
+          </p>
+        </details>
         <form onSubmit={handleImportar} className="mt-4 flex flex-col gap-3">
           <div className="flex flex-col gap-3 sm:flex-row sm:items-center">
             <input
@@ -254,33 +261,66 @@ export default function VentasManager() {
             </button>
           </div>
         </form>
-        <p className="mt-2 text-xs text-gray-500">
-          El sistema detendrá la importación si encuentra fechas fuera del mes elegido para que puedas corregirlas.
-          Ese mes también se usa como respaldo para filas sin fecha. Los archivos idénticos no se pueden importar dos veces.
-        </p>
         {errorArchivo && <p role="alert" className="mt-3 text-sm font-medium text-red-700">{errorArchivo}</p>}
         {mensaje && <p role="status" className="mt-3 text-sm font-medium text-green-700">{mensaje}</p>}
       </section>
 
       <section className="grid gap-4 rounded-lg border border-gray-200 p-4 sm:grid-cols-2 md:p-6">
-        <label className="text-sm font-semibold text-gray-700">
-          Mes a analizar
-          <input
-            type="month"
-            value={mes}
-            onChange={(event) => setMes(event.target.value)}
-            className="mt-1 block w-full rounded border border-gray-300 p-2 font-normal"
-          />
-        </label>
-        <label className="text-sm font-semibold text-gray-700">
-          Comparar con
-          <input
-            type="month"
-            value={mesComparacion}
-            onChange={(event) => setMesComparacion(event.target.value)}
-            className="mt-1 block w-full rounded border border-gray-300 p-2 font-normal"
-          />
-        </label>
+        <div>
+          <label className="text-sm font-semibold text-gray-700">
+            Mes a analizar
+            <input
+              type="month"
+              value={mes}
+              onChange={(event) => {
+                setMes(event.target.value);
+                if (!event.target.value) {
+                  setAnalisis(null);
+                  setCargando(false);
+                }
+              }}
+              className="mt-1 block w-full rounded border border-gray-300 p-2 font-normal"
+            />
+          </label>
+          {mes && (
+            <button
+              type="button"
+              onClick={() => {
+                setMes('');
+                setAnalisis(null);
+                setCargando(false);
+              }}
+              className="mt-2 min-h-11 rounded border border-gray-300 px-3 py-2 text-sm text-gray-700 hover:bg-gray-50"
+            >
+              Limpiar mes
+            </button>
+          )}
+        </div>
+        <div>
+          <label className="text-sm font-semibold text-gray-700">
+            Comparar con (opcional)
+            <input
+              type="month"
+              value={mesComparacion}
+              onChange={(event) => {
+                setMesComparacion(event.target.value);
+              }}
+              className="mt-1 block w-full rounded border border-gray-300 p-2 font-normal"
+            />
+          </label>
+          <p className="mt-1 text-xs text-gray-500">
+            Si lo dejás vacío, se compara automáticamente con el mes anterior.
+          </p>
+          {mesComparacion && (
+            <button
+              type="button"
+              onClick={() => setMesComparacion('')}
+              className="mt-2 min-h-11 rounded border border-gray-300 px-3 py-2 text-sm text-gray-700 hover:bg-gray-50"
+            >
+              Limpiar comparación
+            </button>
+          )}
+        </div>
         {mesesDisponibles.length === 0 && (
           <p className="text-sm text-gray-500 sm:col-span-2">
             Todavía no hay importaciones. El análisis aparecerá cuando cargues tu primer Excel.
@@ -293,10 +333,23 @@ export default function VentasManager() {
       <section className="space-y-4 rounded-lg border border-gray-200 bg-white p-4 md:p-6">
         <div className="flex flex-col gap-3 sm:flex-row sm:items-end sm:justify-between">
           <div>
-            <h2 className="text-lg font-bold text-gray-800">Resumen anual</h2>
-            <p className="mt-1 text-sm text-gray-500">
-              Historial guardado en Supabase; el mejor mes se determina por ganancia bruta.
-            </p>
+            <button
+              type="button"
+              aria-expanded={mostrarResumenAnual}
+              aria-controls="contenido-resumen-anual"
+              onClick={() => setMostrarResumenAnual((mostrar) => !mostrar)}
+              className="flex items-center gap-2 text-left text-lg font-bold text-gray-800"
+            >
+              Resumen anual
+              <svg
+                aria-hidden="true"
+                viewBox="0 0 20 20"
+                fill="none"
+                className={`h-5 w-5 transition-transform ${mostrarResumenAnual ? 'rotate-180' : ''}`}
+              >
+                <path d="m5 7.5 5 5 5-5" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" />
+              </svg>
+            </button>
           </div>
           <label className="text-sm font-semibold text-gray-700">
             Año
@@ -312,11 +365,15 @@ export default function VentasManager() {
           </label>
         </div>
 
-        {errorAnual && <p role="alert" className="rounded bg-red-50 p-3 text-sm text-red-700">{errorAnual}</p>}
-        {cargandoAnual ? (
-          <p className="py-8 text-center text-gray-500">Cargando resumen anual...</p>
-        ) : analisisAnual ? (
-          <>
+        <div id="contenido-resumen-anual" hidden={!mostrarResumenAnual}>
+          <p className="mb-4 mt-1 text-sm text-gray-500">
+            Historial guardado en Supabase; el mejor mes se determina por ganancia bruta.
+          </p>
+          {errorAnual && <p role="alert" className="rounded bg-red-50 p-3 text-sm text-red-700">{errorAnual}</p>}
+          {cargandoAnual ? (
+            <p className="py-8 text-center text-gray-500">Cargando resumen anual...</p>
+          ) : analisisAnual ? (
+            <>
             <div className="grid gap-3 sm:grid-cols-3">
               <article className="rounded border border-gray-200 p-4">
                 <p className="text-xs font-semibold uppercase text-gray-500">Ventas del año</p>
@@ -402,11 +459,67 @@ export default function VentasManager() {
                 })}
               </div>
             </div>
-          </>
-        ) : null}
+
+            <section className="overflow-hidden rounded-lg border border-gray-200">
+              <div className="flex flex-col gap-3 border-b border-gray-200 px-4 py-4 sm:flex-row sm:items-center sm:justify-between md:px-6">
+                <div>
+                  <h3 className="font-bold text-gray-800">Productos más vendidos del año</h3>
+                  <p className="mt-1 text-sm text-gray-500">
+                    Acumulado de todos los meses cargados de {anio}, ordenado por unidades vendidas.
+                  </p>
+                </div>
+                {analisisAnual.productos_mas_vendidos.length > 5 && (
+                  <button
+                    type="button"
+                    aria-expanded={mostrarDiezProductosAnuales}
+                    onClick={() => setMostrarDiezProductosAnuales((mostrar) => !mostrar)}
+                    className="min-h-11 rounded border border-gray-300 px-3 py-2 text-sm font-medium text-gray-700 hover:bg-gray-50"
+                  >
+                    {mostrarDiezProductosAnuales ? 'Mostrar solo los 5 primeros' : 'Ver 5 más'}
+                  </button>
+                )}
+              </div>
+              {analisisAnual.productos_mas_vendidos.length ? (
+                <div className="overflow-x-auto">
+                  <table className="min-w-full divide-y divide-gray-200 text-sm">
+                    <thead className="bg-gray-50 text-left text-xs uppercase text-gray-500">
+                      <tr>
+                        <th className="px-4 py-3">Producto</th>
+                        <th className="px-4 py-3">Unidades</th>
+                        <th className="px-4 py-3">Ventas del año</th>
+                        <th className="px-4 py-3">Ganancia</th>
+                      </tr>
+                    </thead>
+                    <tbody className="divide-y divide-gray-100 bg-white">
+                      {analisisAnual.productos_mas_vendidos
+                        .slice(0, mostrarDiezProductosAnuales ? 10 : 5)
+                        .map((producto) => (
+                          <tr key={producto.producto}>
+                            <td className="px-4 py-3 font-medium text-gray-800">{producto.producto}</td>
+                            <td className="px-4 py-3 text-gray-600">{producto.unidades}</td>
+                            <td className="px-4 py-3 text-gray-600">{moneda.format(producto.ventas)}</td>
+                            <td className="px-4 py-3 text-gray-600">{moneda.format(producto.ganancia)}</td>
+                          </tr>
+                        ))}
+                    </tbody>
+                  </table>
+                </div>
+              ) : (
+                <p className="px-4 py-8 text-center text-sm text-gray-500">
+                  No hay ventas cargadas para {anio}.
+                </p>
+              )}
+            </section>
+            </>
+          ) : null}
+        </div>
       </section>
 
-      {cargando ? (
+      {!mes ? (
+        <p className="rounded-lg border border-gray-200 p-4 text-sm text-gray-600">
+          Seleccioná un mes para ver el análisis y los productos más vendidos.
+        </p>
+      ) : cargando ? (
         <p className="py-8 text-center text-gray-500">Cargando análisis...</p>
       ) : (
         <>
@@ -440,7 +553,7 @@ export default function VentasManager() {
             <div className="border-b border-gray-200 px-4 py-4 md:px-6">
               <h2 className="font-bold text-gray-800">Productos más vendidos</h2>
               <p className="mt-1 text-sm text-gray-500">
-                {nombreMes(analisis?.mes)} · comparado con {nombreMes(analisis?.mes_comparacion)}
+                Ventas de {nombreMes(analisis?.mes)}
               </p>
             </div>
             {resumen?.productos_mas_vendidos?.length ? (

@@ -104,11 +104,16 @@ export default function PedidosManager() {
   return (
     <section className="space-y-4">
       <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
-        <p className="max-w-2xl text-sm text-gray-600">
-          Los pedidos quedan registrados al pulsar el botón de WhatsApp. El código único también
-          se incluye en el mensaje para que puedas corroborarlo; WhatsApp no confirma si el mensaje
-          finalmente fue enviado.
-        </p>
+        <details className="max-w-2xl text-sm text-gray-600">
+          <summary className="cursor-pointer font-medium text-gray-700">
+            Información sobre los pedidos
+          </summary>
+          <p className="mt-2">
+            Los pedidos quedan registrados al pulsar el botón de WhatsApp. El código único también
+            se incluye en el mensaje para que puedas corroborarlo; WhatsApp no confirma si el mensaje
+            finalmente fue enviado.
+          </p>
+        </details>
         <button
           type="button"
           onClick={() => setRecarga((valor) => valor + 1)}

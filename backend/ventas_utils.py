@@ -244,7 +244,7 @@ def parsear_excel(archivo, mes_importacion=None):
     }
 
 
-def resumir_ventas(registros):
+def resumir_ventas(registros, limite_productos=10):
     ventas = sum((Decimal(str(registro.get('precio_venta') or 0)) for registro in registros), Decimal('0'))
     costos = sum((Decimal(str(registro.get('precio_costo') or 0)) for registro in registros), Decimal('0'))
     deuda = sum((Decimal(str(registro.get('deben') or 0)) for registro in registros), Decimal('0'))
@@ -272,7 +272,9 @@ def resumir_ventas(registros):
     mas_vendidos = sorted(
         productos.values(),
         key=lambda item: (-item['unidades'], -item['ventas'], item['producto'].casefold()),
-    )[:10]
+    )
+    if limite_productos is not None:
+        mas_vendidos = mas_vendidos[:limite_productos]
 
     return {
         'unidades': len(registros),
@@ -318,6 +320,7 @@ def calcular_variaciones(actual, comparacion):
 
 def resumir_anio(anio, registros):
     por_mes = defaultdict(list)
+    registros_anio = []
     for registro in registros:
         fecha = registro.get('fecha_pago')
         if isinstance(fecha, (date, datetime)):
@@ -326,6 +329,7 @@ def resumir_anio(anio, registros):
             mes = str(fecha or '')[:7]
         if mes.startswith(f'{anio:04d}-'):
             por_mes[mes].append(registro)
+            registros_anio.append(registro)
 
     meses = []
     for numero_mes in range(1, 13):
@@ -342,8 +346,10 @@ def resumir_anio(anio, registros):
 
     meses_con_ventas = [mes for mes in meses if mes['unidades'] > 0]
     mejor_mes = max(meses_con_ventas, key=lambda mes: mes['ganancia_bruta']) if meses_con_ventas else None
+    resumen_anual = resumir_ventas(registros_anio, limite_productos=None)
     return {
         'anio': anio,
         'mejor_mes': mejor_mes,
         'meses': meses,
+        'productos_mas_vendidos': resumen_anual['productos_mas_vendidos'],
     }

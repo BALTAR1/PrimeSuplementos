@@ -185,6 +185,43 @@ class VentasUtilsTests(unittest.TestCase):
         self.assertEqual(resumen['mejor_mes']['ganancia_bruta'], 100)
         self.assertEqual(resumen['meses'][2]['unidades'], 0)
 
+    def test_resumen_anual_acumula_productos_de_todos_los_meses_sin_limitar(self):
+        registros = [
+            {
+                'producto': 'Creatina',
+                'precio_costo': 50,
+                'precio_venta': 100,
+                'deben': 0,
+                'fecha_pago': fecha,
+            }
+            for fecha in ('2026-01-15', '2026-02-15', '2026-03-15')
+        ]
+        registros.extend({
+            'producto': f'Producto {numero}',
+            'precio_costo': 50,
+            'precio_venta': 100,
+            'deben': 0,
+            'fecha_pago': '2026-04-15',
+        } for numero in range(10))
+        registros.append({
+            'producto': 'Fuera del año',
+            'precio_costo': 50,
+            'precio_venta': 100,
+            'deben': 0,
+            'fecha_pago': '2025-12-15',
+        })
+
+        resumen = resumir_anio(2026, registros)
+
+        self.assertEqual(len(resumen['productos_mas_vendidos']), 11)
+        self.assertEqual(resumen['productos_mas_vendidos'][0]['producto'], 'Creatina')
+        self.assertEqual(resumen['productos_mas_vendidos'][0]['unidades'], 3)
+        self.assertEqual(resumen['productos_mas_vendidos'][0]['ventas'], 300)
+        self.assertNotIn(
+            'Fuera del año',
+            [producto['producto'] for producto in resumen['productos_mas_vendidos']],
+        )
+
 
 if __name__ == '__main__':
     unittest.main()
