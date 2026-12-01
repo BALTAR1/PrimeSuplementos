@@ -91,7 +91,7 @@ export default function HeroSlider({ banners: bannersIniciales = null }: HeroSli
                 width={1024}
                 height={1024}
                 fetchPriority="high"
-                className="relative z-10 w-56 h-56 md:w-96 md:h-96 lg:w-[500px] lg:h-[500px] object-contain drop-shadow-[0_20px_40px_rgba(0,0,0,0.5)]"
+                className="shaker-float relative z-10 w-56 h-56 md:w-96 md:h-96 lg:w-[500px] lg:h-[500px] object-contain drop-shadow-[0_20px_40px_rgba(0,0,0,0.5)]"
               />
             </div>
           </div>

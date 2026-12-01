@@ -1,35 +1,10 @@
 ---
+import ReviewSection from '../ui/ReviewSection.jsx';
 ---
 
+<ReviewSection client:load />
+
 <section class="w-full bg-[#f7f7f5]">
-  <div id="faq" class="w-full py-20 md:py-28 px-4" style="scroll-margin-top:88px;">
-    <div class="w-full max-w-7xl mx-auto">
-      <div class="text-center mb-12">
-        <p class="text-[#a8763e] text-sm font-bold uppercase tracking-[0.3em] mb-4">Comunidad Prime</p>
-        <h2 class="text-[2.5rem] md:text-[4rem] font-black text-[#111] tracking-tight uppercase">Experiencias reales</h2>
-        <p class="text-lg md:text-xl text-black/55 mt-4 font-medium">Tu experiencia también puede inspirar a alguien más.</p>
-      </div>
-
-      <div class="grid grid-cols-1 md:grid-cols-3 gap-6 items-stretch">
-        <article class="review-card bg-white border border-black/10 rounded-sm p-8 shadow-lg">
-          <div class="flex gap-1 text-[#a8763e] mb-6" aria-label="Cinco estrellas">★★★★★</div>
-          <p class="text-[#111] text-lg leading-relaxed mb-8">“Compartí tu experiencia con Prime y ayudá a otros a elegir mejor.”</p>
-          <p class="text-black/50 text-sm font-bold uppercase tracking-wider">Tu reseña puede aparecer acá</p>
-        </article>
-        <article class="review-card bg-[#111] text-white rounded-sm p-8 shadow-lg">
-          <div class="flex gap-1 text-[#c68b52] mb-6" aria-label="Cinco estrellas">★★★★★</div>
-          <p class="text-white/85 text-lg leading-relaxed mb-8">“Calidad, asesoramiento y productos para acompañar cada objetivo.”</p>
-          <p class="text-white/50 text-sm font-bold uppercase tracking-wider">Comunidad Prime</p>
-        </article>
-        <article class="review-card bg-white border border-black/10 rounded-sm p-8 shadow-lg">
-          <div class="flex gap-1 text-[#a8763e] mb-6" aria-label="Cinco estrellas">★★★★★</div>
-          <p class="text-[#111] text-lg leading-relaxed mb-8">“Seguinos en Instagram y descubrí novedades, consejos y lanzamientos.”</p>
-          <a href="https://www.instagram.com/primesuples.sj/" target="_blank" rel="noopener" class="text-[#a8763e] text-sm font-bold uppercase tracking-wider hover:text-[#111] transition-colors">Ver Instagram</a>
-        </article>
-      </div>
-    </div>
-  </div>
-
   <div id="contacto" class="w-full py-16 md:py-24 px-4 bg-[#111] text-white" style="scroll-margin-top:88px;">
     <div class="max-w-7xl mx-auto text-center">
       <p class="text-[#c68b52] text-sm font-bold uppercase tracking-[0.3em] mb-4">Estamos para ayudarte</p>
@@ -43,20 +18,6 @@
     </div>
   </div>
 </section>
-
-<style>
-  .review-card {
-    min-height: 270px;
-    display: flex;
-    flex-direction: column;
-    justify-content: space-between;
-    transition: transform 0.25s ease, box-shadow 0.25s ease;
-  }
-  .review-card:hover {
-    transform: scale(1.035);
-    box-shadow: 0 20px 35px rgba(0, 0, 0, 0.14);
-  }
-</style>
 
 <footer class="w-full bg-[#090909] text-white py-16 px-4">
   <div class="max-w-7xl mx-auto">

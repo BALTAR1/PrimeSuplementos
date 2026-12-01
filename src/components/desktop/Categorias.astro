@@ -26,55 +26,42 @@ const categorias = [
 
       <!-- Carrusel de Categorías -->
       <style>
-        .carrusel-categorias::-webkit-scrollbar {
-          height: 8px;
-        }
-        .carrusel-categorias::-webkit-scrollbar-thumb {
-          background: #c7c7c7;
-          border-radius: 4px;
-        }
         .carrusel-categorias {
           scroll-behavior: smooth;
         }
-        .carrusel-btn {
-          background: #fff;
-          border: 2px solid #ff792b;
-          color: #ff792b;
-          border-radius: 50%;
-          width: 2.5rem;
-          height: 2.5rem;
-          display: flex;
-          align-items: center;
-          justify-content: center;
-          box-shadow: 0 2px 8px rgba(0,0,0,0.08);
-          transition: background 0.2s, color 0.2s;
+        .carrusel-categorias::-webkit-scrollbar {
+          display: none;
         }
-        .carrusel-btn:hover {
-          background: rgb(19, 127, 177);
-          color: #fff;
+        .carrusel-categorias {
+          -ms-overflow-style: none;
+          scrollbar-width: none;
+        }
+        .carrusel-categorias > .categoria-card {
+          flex: 0 0 calc((100% - 3rem) / 4);
         }
       </style>
-      <div class="px-6 pb-8 md:px-12 md:pb-12">
-        <div class="relative">
-          <button class="carrusel-btn absolute left-0 top-1/2 -translate-y-1/2 z-10" onclick="document.getElementById('carrusel-categorias').scrollBy({left: -320, behavior: 'smooth'})" aria-label="Anterior">
-            <svg width="24" height="24" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M15 19l-7-7 7-7"/></svg>
+      <div class="pb-8 md:pb-12">
+        <div class="relative mx-auto w-full max-w-[1480px] px-16">
+          <button id="prevCategorias" type="button" disabled aria-label="Anterior" class="hidden md:flex items-center justify-center absolute left-2 top-1/2 -translate-y-1/2 w-12 h-12 rounded-full bg-white/90 shadow-lg hover:bg-orange-100 z-10 border border-slate-300 transition-colors disabled:cursor-default">
+            <svg xmlns="http://www.w3.org/2000/svg" class="w-7 h-7 text-orange-500" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 19l-7-7 7-7" /></svg>
           </button>
-          <div id="carrusel-categorias" class="carrusel-categorias flex gap-4 overflow-x-auto px-8 py-2 scroll-smooth snap-x snap-mandatory">
+          <div id="carruselCategorias" class="carrusel-categorias mx-auto flex gap-4 overflow-x-hidden py-2">
             {categorias.map((categoria) => (
               <a
                 href={`/productos?categoria=${categoria.slug}#productos`}
-                class={`group bg-white/90 backdrop-blur-sm rounded-2xl p-2 md:p-3
-                  shadow-md hover:shadow-xl hover:bg-[#222]
+                class={`categoria-card group min-w-0 bg-[#181818] rounded-sm p-2 md:p-3
+                  shadow-md hover:shadow-xl hover:shadow-[#a8763e]/15
                   transition-all duration-300 hover:-translate-y-1 cursor-pointer
-                  border border-white/10 hover:border-[#a8763e] w-64 min-w-[16rem] max-w-xs snap-center`}
+                  border border-white/10 hover:border-[#a8763e] snap-start`}
               >
                 <div class="flex flex-col items-center text-center gap-2 md:gap-3 h-full w-full">
-                  <div class="relative w-full h-32 md:h-44 flex items-end justify-center">
+                  <div class="relative w-full h-32 md:h-44 flex items-end justify-center overflow-hidden rounded-sm">
                     <div
-                      class="w-full h-full rounded-xl bg-cover bg-center"
+                      class="w-full h-full rounded-sm bg-cover bg-center transition-transform duration-500 group-hover:scale-105"
                       style={`background-image: url('${categoria.imagen}')`}
                     ></div>
-                    <h3 class="absolute bottom-2 left-1/2 -translate-x-1/2 px-3 py-1 rounded-sm font-bold w-max border border-[#a8763e] shadow text-white text-sm md:text-base transition-all duration-200 bg-[#a8763e] hover:scale-105 hover:shadow-2xl hover:bg-[#c68b52]">
+                    <div class="absolute inset-0 bg-gradient-to-t from-black/80 via-black/10 to-transparent"></div>
+                    <h3 class="absolute bottom-0 left-0 right-0 border-b-2 border-[#a8763e] px-3 py-3 font-bold text-white text-sm md:text-base transition-colors duration-200 group-hover:border-[#c68b52]">
                       {categoria.nombre}
                     </h3>
                   </div>
@@ -82,11 +69,79 @@ const categorias = [
               </a>
             ))}
           </div>
-          <button class="carrusel-btn absolute right-0 top-1/2 -translate-y-1/2 z-10" onclick="document.getElementById('carrusel-categorias').scrollBy({left: 320, behavior: 'smooth'})" aria-label="Siguiente">
-            <svg width="24" height="24" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M9 5l7 7-7 7"/></svg>
+          <button id="nextCategorias" type="button" aria-label="Siguiente" class="hidden md:flex items-center justify-center absolute right-2 top-1/2 -translate-y-1/2 w-12 h-12 rounded-full bg-white/90 shadow-lg hover:bg-orange-100 z-10 border border-slate-300 transition-colors disabled:opacity-50 disabled:cursor-not-allowed">
+            <svg xmlns="http://www.w3.org/2000/svg" class="w-7 h-7 text-orange-500" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5l7 7-7 7" /></svg>
           </button>
         </div>
       </div>
     </div>
   </div>
 </section>
+
+<script>
+  const sliderCategorias = document.getElementById('carruselCategorias') as HTMLElement;
+  const anteriorCategorias = document.getElementById('prevCategorias') as HTMLButtonElement;
+  const siguienteCategorias = document.getElementById('nextCategorias') as HTMLButtonElement;
+
+  if (sliderCategorias && anteriorCategorias && siguienteCategorias) {
+    const tarjetasPorPagina = 4;
+    let paginaActual = 0;
+
+    function medidasCategorias() {
+      const estilo = getComputedStyle(sliderCategorias);
+      const espacio = parseFloat(estilo.columnGap) || 0;
+      const tarjetas = sliderCategorias.querySelectorAll('.categoria-card');
+      const anchoTarjeta = tarjetas[0]?.getBoundingClientRect().width || 0;
+      const paginasTotales = Math.ceil(tarjetas.length / tarjetasPorPagina);
+      return {
+        pasoTarjeta: anchoTarjeta + espacio,
+        totalTarjetas: tarjetas.length,
+        paginasTotales,
+      };
+    }
+
+    function actualizarCategorias() {
+      const { pasoTarjeta, totalTarjetas, paginasTotales } = medidasCategorias();
+
+      if (paginasTotales <= 1) {
+        anteriorCategorias.hidden = true;
+        siguienteCategorias.hidden = true;
+        sliderCategorias.scrollTo({ left: 0 });
+        paginaActual = 0;
+        return;
+      }
+
+      anteriorCategorias.hidden = false;
+      siguienteCategorias.hidden = false;
+      paginaActual = Math.min(paginaActual, paginasTotales - 1);
+      const primeraTarjeta = Math.min(
+        paginaActual * tarjetasPorPagina,
+        totalTarjetas - tarjetasPorPagina,
+      );
+      sliderCategorias.scrollTo({
+        left: primeraTarjeta * pasoTarjeta,
+        behavior: 'smooth',
+      });
+      anteriorCategorias.disabled = paginaActual === 0;
+      siguienteCategorias.disabled = paginaActual >= paginasTotales - 1;
+    }
+
+    anteriorCategorias.addEventListener('click', () => {
+      if (paginaActual > 0) {
+        paginaActual -= 1;
+        actualizarCategorias();
+      }
+    });
+
+    siguienteCategorias.addEventListener('click', () => {
+      const { paginasTotales } = medidasCategorias();
+      if (paginaActual < paginasTotales - 1) {
+        paginaActual += 1;
+        actualizarCategorias();
+      }
+    });
+
+    window.addEventListener('resize', actualizarCategorias);
+    actualizarCategorias();
+  }
+</script>

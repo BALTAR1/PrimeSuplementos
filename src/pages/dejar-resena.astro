@@ -1,0 +1,43 @@
+---
+import Layout from '../layouts/Layout.astro';
+import ReviewForm from '../components/ui/ReviewForm.jsx';
+---
+
+<Layout
+  title="Dejá tu reseña - Prime Suplementos"
+  description="Compartí tu experiencia de compra en Prime Suplementos."
+>
+  <main class="min-h-screen bg-[#f7f7f5] px-4 py-8 md:py-14">
+    <div class="mx-auto max-w-5xl">
+      <header class="mb-12 flex items-center justify-between gap-4">
+        <a href="/" aria-label="Prime Suplementos, volver al inicio">
+          <img
+            src="/images/logo-transparent.png"
+            alt="Prime Suplementos"
+            class="h-14 w-14 object-contain md:h-20 md:w-20"
+          />
+        </a>
+        <a
+          href="/"
+          class="text-sm font-semibold text-black/60 transition-colors hover:text-[#a8763e]"
+        >
+          ← Volver a la tienda
+        </a>
+      </header>
+
+      <div class="mb-8 text-center">
+        <p class="mb-3 text-sm font-bold uppercase tracking-[0.3em] text-[#a8763e]">
+          Comunidad Prime
+        </p>
+        <h1 class="text-3xl font-black uppercase tracking-tight text-[#111] md:text-5xl">
+          Dejá tu reseña
+        </h1>
+        <p class="mx-auto mt-3 max-w-2xl text-black/60 md:text-lg">
+          Contanos cómo fue tu experiencia. La revisaremos antes de publicarla.
+        </p>
+      </div>
+
+      <ReviewForm client:load />
+    </div>
+  </main>
+</Layout>

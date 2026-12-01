@@ -23,6 +23,7 @@ import MenuBurger from '../mobile/MenuBurger.astro';
 import NavMobile from '../mobile/NavMobile.astro';
 
 import WhatsAppButton from "../components/ui/WhatsAppButton.astro";
+import ReviewSection from "../components/ui/ReviewSection.jsx";
 
 const API_URL = import.meta.env.PUBLIC_API_URL || 'http://localhost:5000';
 
@@ -100,6 +101,9 @@ try {
         </div>
         <div class="scroll-reveal" id="mayorista">
             <ServiciosMobile />
+        </div>
+        <div class="scroll-reveal">
+            <ReviewSection client:load />
         </div>
         <div class="scroll-reveal">
             <FooterMobile />

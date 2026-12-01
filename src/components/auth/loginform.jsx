@@ -54,10 +54,11 @@ export default function LoginForm() {
 					throw error; // Lanza el error para ser capturado abajo
 				}
 				
-				// Si el login fue exitoso, guarda el token JWT en localStorage
-				if (data && data.session && data.session.access_token) {
-					localStorage.setItem("supabase_token", data.session.access_token);
+				if (!data?.session?.access_token) {
+					throw new Error("Supabase no devolvió una sesión. Verificá tus datos y que el correo esté confirmado.");
 				}
+
+				localStorage.setItem("supabase_token", data.session.access_token);
 				// Redirige al usuario al dashboard
 				window.location.href = "/dashboard";
 			} else {

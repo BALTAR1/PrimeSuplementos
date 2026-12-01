@@ -11,7 +11,7 @@ import { whatsappConfig, buildWhatsappUrl } from '../../config/whatsappMessages.
 		</p>
 		<div class="grid grid-cols-1 md:grid-cols-2 gap-10 md:gap-16 items-start">
 			<!-- Card Mayorista -->
-			<div class="business-card relative bg-white border border-[#a8763e]/50 shadow-xl shadow-[#a8763e]/10 rounded-sm p-6 md:p-8 flex flex-col hover:shadow-2xl hover:shadow-[#a8763e]/20 transition-all duration-300">
+			<div class="relative bg-white border border-[#a8763e]/50 shadow-xl shadow-[#a8763e]/10 rounded-sm p-6 md:p-8 flex flex-col hover:shadow-2xl hover:shadow-[#a8763e]/20 transition-all duration-300">
 						   <div>
 				<div class="absolute top-0 right-0 w-40 h-40 bg-orange-400/10 rounded-br-2xl rounded-tl-full opacity-40 -z-10"></div>
 				<div class="flex items-center gap-2 mb-2">
@@ -35,7 +35,7 @@ import { whatsappConfig, buildWhatsappUrl } from '../../config/whatsappMessages.
 		<a href={buildWhatsappUrl(whatsappConfig.mayorista)} target="_blank" rel="noopener" class="mt-auto inline-block bg-gradient-to-r from-orange-500 to-orange-600 hover:from-orange-600 hover:to-orange-700 text-white font-bold py-3 px-6 rounded-xl transition-all text-center shadow-lg hover:shadow-xl text-base mx-auto">Contactar</a>
 			</div>
 			<!-- Card Minorista -->
-			<div class="business-card relative bg-white border border-black/20 shadow-xl shadow-black/10 rounded-sm p-6 md:p-8 flex flex-col hover:shadow-2xl transition-all duration-300">
+			<div class="relative bg-white border border-black/20 shadow-xl shadow-black/10 rounded-sm p-6 md:p-8 flex flex-col hover:shadow-2xl transition-all duration-300">
 						   <div>
 				<div class="absolute top-0 left-0 w-40 h-40 bg-[#3d2314]/10 rounded-bl-2xl rounded-tr-full opacity-40 -z-10"></div>
 				<div class="flex items-center gap-2 mb-2">
@@ -61,18 +61,3 @@ import { whatsappConfig, buildWhatsappUrl } from '../../config/whatsappMessages.
 		</div>
 	</div>
 </section>
-
-<style>
-	.business-card.is-focused {
-		transform: translateY(-8px) scale(1.02);
-		border-color: #a8763e;
-	}
-</style>
-
-<script>
-	const businessCards = document.querySelectorAll('.business-card');
-	businessCards.forEach((card) => {
-		card.addEventListener('pointerenter', () => card.classList.add('is-focused'));
-		card.addEventListener('pointerleave', () => card.classList.remove('is-focused'));
-	});
-</script>

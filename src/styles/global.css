@@ -1,5 +1,26 @@
 @import "tailwindcss";
 
+@keyframes shaker-float {
+  0%,
+  100% {
+    transform: translateY(0) rotate(-1.5deg);
+  }
+  50% {
+    transform: translateY(-10px) rotate(1.5deg);
+  }
+}
+
+.shaker-float {
+  animation: shaker-float 6s ease-in-out infinite;
+  will-change: transform;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .shaker-float {
+    animation: none;
+  }
+}
+
 /* Animación para modales bottom sheet */
 @keyframes slide-up {
   from {

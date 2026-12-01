@@ -130,6 +130,14 @@ export default function Sidebar() {
                                 <span>Pedidos</span>
                             </a>
                         </li>
+                        <li>
+                            <a href="/dashboard/resenas" className="flex items-center gap-3 p-3 rounded-lg hover:bg-gray-800 transition">
+                                <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                    <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="m12 3 2.7 5.5 6.1.9-4.4 4.3 1 6.1L12 17l-5.4 2.8 1-6.1-4.4-4.3 6.1-.9L12 3z" />
+                                </svg>
+                                <span>Reseñas</span>
+                            </a>
+                        </li>
                         {/* Análisis */}
                         <li className="pt-4 pb-2">
                             <div className="px-3 text-xs font-semibold text-gray-400 uppercase tracking-wider">

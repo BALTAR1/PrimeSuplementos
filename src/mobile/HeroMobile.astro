@@ -56,23 +56,8 @@
 </section>
 
 <style>
-  .shaker-float {
-    animation: shaker-float 6s ease-in-out infinite;
-    will-change: transform;
-  }
-
   .glow-pulse {
     animation: glow-pulse 6s ease-in-out infinite;
-  }
-
-  @keyframes shaker-float {
-    0%,
-    100% {
-      transform: translateY(0) rotate(-1.5deg);
-    }
-    50% {
-      transform: translateY(-10px) rotate(1.5deg);
-    }
   }
 
   @keyframes glow-pulse {
@@ -86,7 +71,6 @@
   }
 
   @media (prefers-reduced-motion: reduce) {
-    .shaker-float,
     .glow-pulse {
       animation: none;
     }
