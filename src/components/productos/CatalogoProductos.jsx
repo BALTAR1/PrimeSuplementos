@@ -227,7 +227,7 @@ export default function CatalogoProductos({
     };
 
     return (
-        <div className="w-full">
+        <div className="w-full overflow-x-hidden">
             <div className="mx-auto flex max-w-7xl flex-col gap-5 px-4 py-5 sm:px-6 md:flex-row md:gap-8 md:py-10">
                 {/* Sidebar de filtros - Solo visible en desktop */}
                 <div className="hidden lg:block lg:w-1/4">
@@ -287,7 +287,7 @@ export default function CatalogoProductos({
                                     onChange={(e) => setTextoBusqueda(e.target.value)}
                                     placeholder="Buscar productos..."
                                     aria-label="Buscar productos"
-                                    className="w-full rounded-sm border border-black/15 bg-white py-2.5 pl-10 pr-10 text-sm text-[#171717] placeholder-gray-400 outline-none focus:border-[#c68b52] [&::-webkit-search-cancel-button]:hidden"
+                                    className="w-full rounded-sm border border-black/15 bg-white py-2.5 pl-10 pr-10 text-base text-[#171717] placeholder-gray-400 outline-none focus:border-[#c68b52] [&::-webkit-search-cancel-button]:hidden"
                                 />
                                 {textoBusqueda && (
                                     <button

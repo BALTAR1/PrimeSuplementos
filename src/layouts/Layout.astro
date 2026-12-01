@@ -12,10 +12,11 @@ const {
 } = Astro.props;
 
 const canonical = new URL(Astro.url.pathname, Astro.site);
+const isHome = Astro.url.pathname === '/';
 ---
 
 <!doctype html>
-<html lang="es">
+<html lang="es" class={isHome ? 'bg-[#090909]' : ''}>
 	<head>
 		<meta charset="UTF-8" />
 		<meta name="viewport" content="width=device-width" />
@@ -28,7 +29,7 @@ const canonical = new URL(Astro.url.pathname, Astro.site);
 		<meta name="description" content={description} />
 		<link rel="canonical" href={canonical} />
 		<!-- Precarga la imagen del banner solo en la página de inicio -->
-		{Astro.url.pathname === '/' && (
+		{isHome && (
 			<link rel="preload" as="image" href="/images/ShakerHeader.webp" type="image/webp" fetchpriority="high" />
 		)}
 		<meta property="og:title" content={title} />
@@ -46,7 +47,7 @@ const canonical = new URL(Astro.url.pathname, Astro.site);
 			}
 		</script>
 	</head>
-	<body>
+	<body class={isHome ? 'bg-[#090909]' : ''}>
 		<slot />
 	</body>
 </html>

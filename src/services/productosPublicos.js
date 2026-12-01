@@ -94,22 +94,43 @@ const obtenerMarcasEnMemoria = async () => {
 };
 
 /**
- * Condiciones para UNA palabra de la lupa: el nombre del producto o la marca
- * deben EMPEZAR con esa palabra (no se mira la descripción).
+ * Lista de categorías: se pide UNA sola vez y se guarda
+ */
+let categoriasEnMemoria = null;
+const obtenerCategoriasEnMemoria = async () => {
+    if (categoriasEnMemoria) return categoriasEnMemoria;
+    const { data, error } = await supabase.from('categorias').select('categoria_id, nombre');
+    if (error || !data) return [];
+    categoriasEnMemoria = data;
+    return data;
+};
+
+/**
+ * Condiciones para UNA palabra de la lupa: el nombre del producto, la marca
+ * o la categoría deben EMPEZAR con esa palabra (no se mira la descripción).
  * Para el nombre: "star..." al inicio, o " star..." después de un espacio.
  */
-const condicionesEmpiezaCon = (termino, marcas) => {
+const condicionesEmpiezaCon = (termino, marcas, categorias = []) => {
     const condiciones = [
         `nombre.ilike.${termino}*`,
         `nombre.ilike."* ${termino}*"`
     ];
 
-    const ids = marcas
+    const idsMarcas = marcas
         .filter(marca => empiezaPalabra(marca.nombre, termino))
         .map(marca => marca.marca_id);
 
-    if (ids.length > 0) {
-        condiciones.push(`marca_id.in.(${ids.join(',')})`);
+    if (idsMarcas.length > 0) {
+        condiciones.push(`marca_id.in.(${idsMarcas.join(',')})`);
+    }
+
+    // Categorías: si la palabra coincide con el comienzo de una categoría, trae sus productos
+    const idsCategorias = categorias
+        .filter(categoria => empiezaPalabra(categoria.nombre, termino))
+        .map(categoria => categoria.categoria_id);
+
+    if (idsCategorias.length > 0) {
+        condiciones.push(`categoria_id.in.(${idsCategorias.join(',')})`);
     }
 
     return condiciones;
@@ -150,7 +171,7 @@ export const productosPublicosService = {
      * @param {number[]} opciones.marca_ids - IDs de marcas para filtrar
      * @param {number} opciones.precioMin - Precio mínimo
      * @param {number} opciones.precioMax - Precio máximo
-     * @param {string} opciones.busqueda - Texto de búsqueda (nombre o marca, por comienzo de palabra)
+     * @param {string} opciones.busqueda - Texto de búsqueda (nombre, marca o categoría, por comienzo de palabra)
      * @param {string} opciones.ordenar - Campo para ordenar (nombre, precio, created_at)
      * @param {boolean} opciones.ordenAsc - true = ascendente, false = descendente
      * @param {boolean} opciones.soloOfertas - true = solo productos con ofertas activas
@@ -237,6 +258,7 @@ export const productosPublicosService = {
  
         if (busqueda && busqueda.trim() !== '') {
             const marcas = await obtenerMarcasEnMemoria();
+            const categorias = await obtenerCategoriasEnMemoria();
 
             if (busqueda.includes(',')) {
                 // Con comas (palabras clave de categoría): alcanza con que coincida CUALQUIERA,
@@ -248,12 +270,13 @@ export const productosPublicosService = {
                 }
             } else {
                 // Sin comas (lupa y buscador lateral): TODAS las palabras deben coincidir,
-                // cada una con el COMIENZO de una palabra del nombre o de la marca.
+                // cada una con el COMIENZO de una palabra del nombre, de la marca o de la categoría.
                 // Ej: "star" → marca Star Nutrition · "star nut" → también Star Nutrition
                 //     "gold whey" → whey de la marca Gold
+                //     "proteina" → productos de la categoría Proteínas
                 const palabras = limpiarTermino(busqueda).split(/\s+/).filter(p => p !== '');
                 palabras.forEach((palabra) => {
-                    query = query.or(condicionesEmpiezaCon(palabra, marcas).join(','));
+                    query = query.or(condicionesEmpiezaCon(palabra, marcas, categorias).join(','));
                 });
             }
         }
