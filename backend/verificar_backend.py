@@ -60,7 +60,8 @@ def verificar_dependencias():
         'supabase',
         'dotenv',
         'gunicorn',
-        'requests'
+        'requests',
+        'openpyxl'
     ]
     
     todas_instaladas = True
@@ -109,7 +110,9 @@ def verificar_estructura_archivos():
         'routes/admin.py',
         'routes/productos.py',
         'routes/categoria.py',
-        'routes/producto_imagenes.py'
+        'routes/producto_imagenes.py',
+        'routes/ventas.py',
+        'routes/pedidos.py',
     ]
     
     todos_existen = True
@@ -152,6 +155,27 @@ def verificar_importaciones():
         print_success("routes.producto_imagenes importado correctamente")
     except Exception as e:
         print_error(f"Error al importar routes.producto_imagenes: {str(e)}")
+        return False
+
+    try:
+        from routes.ventas import ventas_bp
+        print_success("routes.ventas importado correctamente")
+    except Exception as e:
+        print_error(f"Error al importar routes.ventas: {str(e)}")
+        return False
+
+    try:
+        from routes.banners import banner_bp
+        print_success("routes.banners importado correctamente")
+    except Exception as e:
+        print_error(f"Error al importar routes.banners: {str(e)}")
+        return False
+
+    try:
+        from routes.pedidos import pedidos_bp
+        print_success("routes.pedidos importado correctamente")
+    except Exception as e:
+        print_error(f"Error al importar routes.pedidos: {str(e)}")
         return False
     
     return True

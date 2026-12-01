@@ -117,19 +117,32 @@ export default function Sidebar() {
                                 <span>Categorías</span>
                             </a>
                         </li>
-                        {/* Separador de sección */}
                         <li className="pt-4 pb-2">
                             <div className="px-3 text-xs font-semibold text-gray-400 uppercase tracking-wider">
-                                Marketing
+                                Ventas
                             </div>
                         </li>
-                        {/* Enlace a banners */}
                         <li>
-                            <a href="/dashboard/banners" className="flex items-center gap-3 p-3 rounded-lg hover:bg-gray-800 transition">
+                            <a href="/dashboard/pedidos" className="flex items-center gap-3 p-3 rounded-lg hover:bg-gray-800 transition">
                                 <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                                    <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M4 16l4.586-4.586a2 2 0 012.828 0L16 16m-2-2l1.586-1.586a2 2 0 012.828 0L20 14m-6-6h.01M6 20h12a2 2 0 002-2V6a2 2 0 00-2-2H6a2 2 0 00-2 2v12a2 2 0 002 2z" />
+                                    <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M3 3h2l2.4 12.5a2 2 0 002 1.5h8.8a2 2 0 002-1.6L22 8H6M10 21h.01M18 21h.01" />
                                 </svg>
-                                <span>Banners</span>
+                                <span>Pedidos</span>
+                            </a>
+                        </li>
+                        {/* Análisis */}
+                        <li className="pt-4 pb-2">
+                            <div className="px-3 text-xs font-semibold text-gray-400 uppercase tracking-wider">
+                                Análisis
+                            </div>
+                        </li>
+                        {/* Enlace al análisis de ventas */}
+                        <li>
+                            <a href="/dashboard/ventas" className="flex items-center gap-3 p-3 rounded-lg hover:bg-gray-800 transition">
+                                <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                    <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M3 3v18h18M7 14l4-4 4 4 6-7M17 7h4v4" />
+                                </svg>
+                                <span>Análisis de ventas</span>
                             </a>
                         </li>
                         {/* Separador de sección */}

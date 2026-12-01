@@ -1,0 +1,8 @@
+---
+import DashboardLayout from '../../components/desktop/DashboardLayout.astro';
+import PedidosManager from '../../components/dashboard/pedidos/PedidosManager.jsx';
+---
+
+<DashboardLayout title="Pedidos">
+  <PedidosManager client:load />
+</DashboardLayout>

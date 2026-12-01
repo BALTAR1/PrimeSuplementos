@@ -10,7 +10,7 @@ import { productosPublicosService, categoriasPublicasService, combosPublicosServ
  * Gestiona el estado de filtros, paginación y carga de datos
  * 
  * @param {Object} props
- * @param {string|null} props.categoriaInicial - Nombre de la categoría inicial a filtrar
+ * @param {string|null} props.categoriaInicial - Nombre o slug de la categoría inicial a filtrar
  * @param {string} props.busquedaInicial - Texto de búsqueda inicial
  * @param {boolean} props.soloOfertas - Si debe mostrar solo productos con ofertas
  */
@@ -23,7 +23,8 @@ export default function CatalogoProductos({
         .trim()
         .normalize('NFD')
         .replace(/[\u0300-\u036f]/g, '')
-        .toLowerCase();
+        .toLowerCase()
+        .replace(/[\s-]+/g, '');
 
     // Estados
     const [productos, setProductos] = useState([]);

@@ -28,7 +28,7 @@ const categoriaInicial = Astro.url.searchParams.get('categoria');
     <HeroProductos />
 
     <!-- Catálogo de Productos -->
-    <section class="bg-[#f7f7f5] py-8 md:py-12">
+    <section id="productos" class="bg-[#f7f7f5] py-8 md:py-12">
         <CatalogoProductos 
             client:only="react"
             categoriaInicial={categoriaInicial}

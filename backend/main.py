@@ -8,6 +8,8 @@ from routes.producto_sabores import producto_sabores_bp
 from routes.combos import combo_bp
 from routes.ofertas import oferta_bp
 from routes.banners import banner_bp
+from routes.ventas import ventas_bp
+from routes.pedidos import pedidos_bp
 # Importar CORS para manejar las politicas de seguridad
 from flask_cors import CORS
 # Importar os para manejar variables de entorno
@@ -31,6 +33,8 @@ app.register_blueprint(producto_sabores_bp)
 app.register_blueprint(combo_bp)
 app.register_blueprint(oferta_bp)
 app.register_blueprint(banner_bp)
+app.register_blueprint(ventas_bp)
+app.register_blueprint(pedidos_bp)
 
 # Configurar CORS para permitir solicitudes desde el frontend
 CORS(app, resources={

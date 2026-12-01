@@ -1,9 +1,12 @@
 import React, { useEffect, useState } from 'react';
 import { getCart, removeItem, clearCart, subscribeCart } from '../hooks/useCart.js';
+import { crearPedido } from '../services/pedidosService.js';
 
 export default function Cart() {
   const [cart, setCart] = useState({ items: [], totalItems: 0, totalPrice: 0 });
   const [toast, setToast] = useState(null);
+  const [enviandoPedido, setEnviandoPedido] = useState(false);
+  const [errorPedido, setErrorPedido] = useState('');
 
   // Número de WhatsApp de la tienda (formato: código de país + número sin espacios)
   const WHATSAPP_NUMBER = '542646615213';
@@ -31,7 +34,7 @@ export default function Cart() {
   };
 
   // Construir URL de WhatsApp con el pedido
-  const buildWhatsAppUrl = (cart) => {
+  const buildWhatsAppUrl = (cart, codigoPedido, totalPedido) => {
     if (!cart || !cart.items || cart.items.length === 0) return '#';
 
     // Agrega " - Marca" al nombre, salvo que el nombre ya la incluya
@@ -45,6 +48,7 @@ export default function Cart() {
 
     const lines = [];
     lines.push('Hola, quiero realizar el siguiente pedido:');
+    lines.push(`Código del pedido: ${codigoPedido}`);
     lines.push('');
     lines.push('DETALLE DEL PEDIDO');
     lines.push('─────────────────');
@@ -92,11 +96,35 @@ export default function Cart() {
     });
 
     lines.push('─────────────────');
-    lines.push(`TOTAL: ${formatCurrency(cart.totalPrice || 0)}`);
+    lines.push(`TOTAL: ${formatCurrency(totalPedido)}`);
     lines.push('');
     const text = lines.join('\n');
     const encoded = encodeURIComponent(text);
     return `https://wa.me/${WHATSAPP_NUMBER}?text=${encoded}`;
+  };
+
+  const handleEnviarPedido = async () => {
+    if (enviandoPedido || !cart.items.length) return;
+
+    setEnviandoPedido(true);
+    setErrorPedido('');
+    const ventanaWhatsApp = window.open('about:blank', '_blank');
+
+    try {
+      const pedido = await crearPedido(cart.items);
+      const url = buildWhatsAppUrl(cart, pedido.codigo, Number(pedido.total));
+      if (ventanaWhatsApp) {
+        ventanaWhatsApp.opener = null;
+        ventanaWhatsApp.location.href = url;
+      } else {
+        window.location.assign(url);
+      }
+    } catch (error) {
+      if (ventanaWhatsApp) ventanaWhatsApp.close();
+      setErrorPedido(error.message);
+    } finally {
+      setEnviandoPedido(false);
+    }
   };
 
   useEffect(() => {
@@ -291,14 +319,17 @@ export default function Cart() {
                 <span>{formatCurrency(cart.totalPrice)}</span>
               </div>
 
-              <a
-                href={buildWhatsAppUrl(cart)}
-                target="_blank"
-                rel="noreferrer"
+              <button
+                type="button"
+                onClick={handleEnviarPedido}
+                disabled={enviandoPedido}
                 className="block w-full bg-green-600 text-white px-4 md:px-6 py-3 md:py-4 rounded-lg font-semibold text-center hover:bg-green-700 transition-colors mb-2 md:mb-3 text-sm md:text-base"
               >
-                Enviar Pedido por WhatsApp
-              </a>
+                {enviandoPedido ? 'Generando pedido...' : 'Enviar Pedido por WhatsApp'}
+              </button>
+              {errorPedido && (
+                <p role="alert" className="mb-3 text-sm text-red-700">{errorPedido}</p>
+              )}
 
               <a
                 href="/productos"

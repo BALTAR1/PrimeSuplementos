@@ -19,3 +19,6 @@ gunicorn==21.2.0
 
 # HTTP requests (usado en el decorador de admin)
 requests==2.31.0
+
+# Lectura de archivos de Excel (.xlsx)
+openpyxl>=3.1,<4
