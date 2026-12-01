@@ -31,7 +31,7 @@ export default function ReviewSection() {
   }, []);
 
   return (
-    <section className="w-full bg-[#f7f7f5] px-4 py-16 md:px-8 md:py-24">
+    <section className="mb-8 w-full bg-[#f7f7f5] px-4 py-16 md:px-8 md:py-24">
       <div className="mx-auto max-w-7xl">
         <div className="mb-10 text-center">
           <p className="mb-3 text-sm font-bold uppercase tracking-[0.3em] text-[#a8763e]">
@@ -60,7 +60,9 @@ export default function ReviewSection() {
                 <p className="mb-3 text-[#a8763e]" aria-label={`${resena.calificacion} de 5 estrellas`}>
                   {'★'.repeat(resena.calificacion)}{'☆'.repeat(5 - resena.calificacion)}
                 </p>
-                <p className="mb-5 leading-relaxed text-gray-800">“{resena.comentario}”</p>
+                <p className="mb-5 h-[4.875rem] line-clamp-3 leading-relaxed text-gray-800">
+                  “{resena.comentario}”
+                </p>
                 <div className="border-t border-black/10 pt-4">
                   <p className="font-bold text-[#111]">{resena.nombre}, {resena.ciudad}</p>
                   <p className="mt-1 text-sm text-gray-500">{resena.producto}</p>
