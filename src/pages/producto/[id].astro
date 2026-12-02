@@ -5,15 +5,67 @@ import NavMobile from '../../mobile/NavMobile.astro';
 import MenuBurger from '../../mobile/MenuBurger.astro';
 import Footer from '../../components/ui/Footer.astro';
 import DetalleProducto from '../../components/productos/DetalleProducto.jsx';
+import { getActiveProductById } from '../../lib/seoCatalog';
 
-// Hacer que esta página sea renderizada del lado del servidor (SSR)
 export const prerender = false;
 
-// Obtener el ID del producto de la URL
 const { id } = Astro.params;
+const productId = Number(id);
+const producto = Number.isSafeInteger(productId) && productId > 0
+    ? await getActiveProductById(productId)
+    : null;
+
+if (!producto) {
+    Astro.response.status = 404;
+}
+
+const productName = producto?.nombre || 'Producto no encontrado';
+const title = producto
+    ? `${productName} | Prime Suplementos`
+    : 'Producto no encontrado | Prime Suplementos';
+const description = producto
+    ? (producto.descripcion?.replace(/\s+/g, ' ').trim().slice(0, 155) ||
+       `Conocé ${productName} y consultá precio y disponibilidad en Prime Suplementos.`)
+    : 'El producto solicitado no está disponible.';
+const productUrl = new URL(Astro.url.pathname, Astro.site).toString();
+const imageUrl = producto?.imagen_url
+    ? new URL(producto.imagen_url, Astro.site).toString()
+    : undefined;
+const price = producto
+    ? producto.precio_con_descuento || Number(producto.precio)
+    : 0;
+const productSchema = producto
+    ? {
+        '@context': 'https://schema.org',
+        '@type': 'Product',
+        name: producto.nombre,
+        description,
+        image: [imageUrl, ...(producto.imagenes || []).map((image) => image.url)]
+            .filter(Boolean)
+            .map((image) => new URL(image!, Astro.site).toString()),
+        sku: String(producto.producto_id),
+        ...(producto.marca ? { brand: { '@type': 'Brand', name: producto.marca } } : {}),
+        offers: {
+            '@type': 'Offer',
+            url: productUrl,
+            priceCurrency: 'ARS',
+            price: price.toFixed(2),
+            availability: Number(producto.stock) > 0
+                ? 'https://schema.org/InStock'
+                : 'https://schema.org/OutOfStock',
+            itemCondition: 'https://schema.org/NewCondition',
+        },
+    }
+    : null;
 ---
 
-<Layout title="Detalle del Producto - Prime Suplementos">
+<Layout title={title} description={description} noindex={!producto}>
+    {productSchema && (
+        <script
+            type="application/ld+json"
+            set:html={JSON.stringify(productSchema).replace(/</g, '\\u003c')}
+        />
+    )}
     {/* Nav Desktop */}
     <div class="hidden md:block">
         <Nav />
@@ -27,7 +79,15 @@ const { id } = Astro.params;
     <MenuBurger />
     
     <main class="min-h-screen bg-gray-50 py-8">
-        <DetalleProducto client:only="react" productoId={id} />
+        {producto ? (
+            <DetalleProducto client:load productoId={id} productoInicial={producto} />
+        ) : (
+            <div class="container mx-auto px-4 py-12">
+                <h1 class="text-2xl font-bold">Producto no encontrado</h1>
+                <p class="mt-2">Este producto no está disponible actualmente.</p>
+                <a class="mt-4 inline-block underline" href="/productos">Volver al catálogo</a>
+            </div>
+        )}
     </main>
 
     <Footer />

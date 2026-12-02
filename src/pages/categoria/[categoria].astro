@@ -8,31 +8,36 @@ import HeroProductos from '../../components/desktop/HeroProductos.astro';
 import Footer from '../../components/desktop/Footer.astro';
 import CatalogoProductos from '../../components/productos/CatalogoProductos.jsx';
 import WhatsAppButton from "../../components/ui/WhatsAppButton.astro";
+import { supabase } from '../../lib/supabaseCliente.js';
+import { slugifyCategory } from '../../lib/seoCatalog';
 
-// Obtener el parámetro de la categoría desde la URL
 const { categoria } = Astro.params;
+const categoriaKey = categoria?.toLowerCase() || '';
+const { data: categorias, error: categoriasError } = await supabase
+  .from('categorias')
+  .select('categoria_id,nombre');
 
-// Mapeo de categorías URL a nombres para mostrar y buscar
-// La búsqueda es opcional, se usa como filtro adicional si no hay categoría en BD
-const categoriasMap: Record<string, { nombre: string; busqueda?: string; tipo?: string }> = {
-  
-};
+if (categoriasError) {
+  throw categoriasError;
+}
 
-const categoriaKey = categoria?.toLowerCase() || 'productos';
-const categoriaInfo = categoriasMap[categoriaKey] || { nombre: 'Productos' };
-const title = `${categoriaInfo.nombre} - Prime Suplementos`;
+const categoriaInfo = (categorias || []).find((item) => {
+  return slugifyCategory(item.nombre) === categoriaKey;
+});
+const notFound = !categoriaInfo;
 
-// Props para el componente
-// Si la categoría existe en BD, se filtrará por categoria_id
-// Si no, usará búsqueda por palabras clave como fallback
-const catalogoProps = {
-  categoriaInicial: categoriaInfo.nombre,
-  busquedaInicial: categoriaInfo.busqueda || '',
-  soloOfertas: categoriaInfo.tipo === 'ofertas'
-};
+if (notFound) {
+  Astro.response.status = 404;
+}
+
+const categoryName = categoriaInfo?.nombre || 'Categoría no encontrada';
+const title = `${categoryName} en Argentina | Prime Suplementos`;
+const description = categoriaInfo
+  ? `Explorá productos de ${categoryName.toLowerCase()} en Prime Suplementos. Consultá precios, disponibilidad y opciones de compra.`
+  : 'La categoría solicitada no está disponible.';
 ---
 
-<Layout title={title}>
+<Layout title={title} description={description} noindex={notFound}>
     {/* Nav Desktop */}
     <div class="hidden md:block">
         <Nav />
@@ -60,33 +65,35 @@ const catalogoProps = {
                     Productos
                 </a>
                 <span class="text-gray-400">›</span>
-                <span class="text-gray-700 font-medium">
-                    {categoriaInfo.nombre}
-                </span>
+                <span class="text-gray-700 font-medium">{categoryName}</span>
             </nav>
         </div>
     </section>
     
-    <!-- Título de la categoría -->
-    <section class="bg-gradient-to-r from-amber-50 to-blue-50 py-8">
-        <div class="container mx-auto px-4">
-            <h1 class="text-3xl md:text-4xl font-bold text-gray-900">
-                {categoriaInfo.nombre}
-            </h1>
-            <p class="text-gray-600 mt-2">
-                Encuentra los mejores productos en {categoriaInfo.nombre.toLowerCase()} suplementacion 
-            </p>
-        </div>
-    </section>
-    
-    <!-- Catálogo de Productos Filtrado -->
-    <section class="bg-gray-50 py-12">
-        <CatalogoProductos 
-            client:only="react" 
-            {...catalogoProps}
-        />
-        <WhatsAppButton />
-    </section>
+    {categoriaInfo ? (
+        <>
+            <section class="bg-gradient-to-r from-amber-50 to-blue-50 py-8">
+                <div class="container mx-auto px-4">
+                    <h1 class="text-3xl md:text-4xl font-bold text-gray-900">{categoryName}</h1>
+                    <p class="text-gray-600 mt-2">{description}</p>
+                </div>
+            </section>
+            <section class="bg-gray-50 py-12">
+                <CatalogoProductos
+                    client:only="react"
+                    categoriaInicial={categoryName}
+                    busquedaInicial=""
+                    soloOfertas={false}
+                />
+                <WhatsAppButton />
+            </section>
+        </>
+    ) : (
+        <main class="container mx-auto px-4 py-12">
+            <h1 class="text-2xl font-bold">{categoryName}</h1>
+            <a class="mt-4 inline-block underline" href="/productos">Volver al catálogo</a>
+        </main>
+    )}
     
 </Layout>
 

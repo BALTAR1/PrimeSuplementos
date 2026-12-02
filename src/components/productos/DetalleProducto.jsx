@@ -6,9 +6,9 @@ import { addToCart } from '../../hooks/useCart.js';
  * Componente de detalle de producto - Inspirado en Mercado Libre
  * Muestra información completa: imágenes, descripción, precio, variantes
  */
-export default function DetalleProducto({ productoId }) {
-    const [producto, setProducto] = useState(null);
-    const [loading, setLoading] = useState(true);
+export default function DetalleProducto({ productoId, productoInicial = null }) {
+    const [producto, setProducto] = useState(productoInicial);
+    const [loading, setLoading] = useState(!productoInicial);
     const [error, setError] = useState(null);
     const [imagenSeleccionada, setImagenSeleccionada] = useState(0);
     const [cantidad, setCantidad] = useState(1);
@@ -27,15 +27,16 @@ export default function DetalleProducto({ productoId }) {
     }, [productoId]);
 
     const cargarProducto = async () => {
+        const mostrarCarga = !producto;
         try {
-            setLoading(true);
+            if (mostrarCarga) setLoading(true);
             setError(null);
             const data = await productosPublicosService.obtenerPorId(productoId);
             setProducto(data);
         } catch (err) {
-            setError('No se pudo cargar el producto');
+            if (mostrarCarga) setError('No se pudo cargar el producto');
         } finally {
-            setLoading(false);
+            if (mostrarCarga) setLoading(false);
         }
     };
 

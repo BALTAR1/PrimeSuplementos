@@ -20,5 +20,13 @@ export default defineConfig({
     plugins: [tailwindcss()]
   },
 
-  integrations: [react(), sitemap()]
+  integrations: [
+    react(),
+    sitemap({
+      filter: (page) => {
+        const pathname = new URL(page).pathname;
+        return !/^\/(dashboard(?:\/|$)|login(?:\/|$)|carrito(?:\/|$)|pago\/resultado(?:\/|$)|sesion-cerrada(?:\/|$)|dejar-resena(?:\/|$))/.test(pathname);
+      }
+    })
+  ]
 });

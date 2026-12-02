@@ -4,15 +4,21 @@ import '../styles/global.css'
 interface Props {
 	title?: string;
 	description?: string;
+	noindex?: boolean;
 }
 
 const {
-	title = 'Prime Suplementos',
+	title = 'Suplementos deportivos en Argentina | Prime Suplementos',
 	description = 'Tienda de suplementos deportivos en Argentina: proteínas, creatinas, pre entrenos, vitaminas y aminoácidos. Venta minorista y mayorista.',
+	noindex = false,
 } = Astro.props;
 
 const canonical = new URL(Astro.url.pathname, Astro.site);
 const isHome = Astro.url.pathname === '/';
+const privateRoute = /^\/(dashboard(?:\/|$)|login(?:\/|$)|carrito(?:\/|$)|pago\/resultado(?:\/|$)|sesion-cerrada(?:\/|$)|dejar-resena(?:\/|$))/.test(
+	Astro.url.pathname,
+);
+const shouldNoindex = noindex || privateRoute;
 const socialImage = new URL('/images/ShakerHeader.webp', Astro.site);
 ---
 
@@ -28,6 +34,7 @@ const socialImage = new URL('/images/ShakerHeader.webp', Astro.site);
 		<meta name="generator" content={Astro.generator} />
 		<title>{title}</title>
 		<meta name="description" content={description} />
+		{shouldNoindex && <meta name="robots" content="noindex,follow" />}
 		<link rel="canonical" href={canonical} />
 		<!-- Precarga la imagen del banner solo en la página de inicio -->
 		{isHome && (
