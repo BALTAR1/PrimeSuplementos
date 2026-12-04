@@ -1,63 +1,286 @@
 ---
 import { whatsappConfig, buildWhatsappUrl } from '../../config/whatsappMessages.js';
 ---
-<section class="w-full pt-16 md:pt-24 pb-16 md:pb-28 bg-[#f7f7f5]">
-	<div class="max-w-7xl mx-auto px-4 md:px-10">
-		<h1 class="text-5xl md:text-6xl font-black text-[#111] mb-4 text-center tracking-tight leading-tight uppercase">
-			<span class="font-light text-black/55">Venta</span> <span class="text-[#a8763e] font-black">Mayorista</span> <span class="font-light text-black/55">vs</span> <span class="text-[#111] font-black">Minorista</span>
-		</h1>
-		<p class="text-lg md:text-2xl max-w-3xl mx-auto text-center mb-14 text-black/55 font-semibold">
-			Soluciones flexibles para tu negocio o tu hogar. ¡Aprovechá los mejores beneficios y atención personalizada!
-		</p>
-		<div class="grid grid-cols-1 md:grid-cols-2 gap-10 md:gap-16 items-start">
-			<!-- Card Mayorista -->
-			<div class="relative bg-white border border-[#a8763e]/50 shadow-xl shadow-[#a8763e]/10 rounded-sm p-6 md:p-8 flex flex-col hover:shadow-2xl hover:shadow-[#a8763e]/20 transition-all duration-300">
-						   <div>
-				<div class="absolute top-0 right-0 w-40 h-40 bg-orange-400/10 rounded-br-2xl rounded-tl-full opacity-40 -z-10"></div>
-				<div class="flex items-center gap-2 mb-2">
-					<div class="bg-gradient-to-br from-orange-400 to-orange-600 text-white p-2 rounded-full flex items-center justify-center shadow-lg">
-						<svg class="w-8 h-8" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M12 2a10 10 0 1 1 0 20 10 10 0 0 1 0-20z"/><path d="M8 12h8" stroke="white" stroke-width="2" stroke-linecap="round"/></svg>
-					</div>
-					<div>
-						<h2 class="text-xl md:text-2xl font-black text-orange-500 leading-tight">Mayorista</h2>
-						<p class="text-sm md:text-base text-slate-500 font-semibold">Para tu negocio</p>
-					</div>
-				</div>
-				<p class="text-slate-600 text-base mb-2 font-medium">Ideal para tiendas, gimnasios y dietéticas que buscan los mejores precios y condiciones del mercado.</p>
-				<ul class="mb-4 space-y-2 text-sm">
-					<li class="flex items-start gap-2"><span class="text-orange-500"><svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><path d="M8 12h8"/></svg></span><span><b class="font-bold">Compra en Volumen</b> <span class="text-slate-500 text-sm">Mejores precios según cantidad</span></span></li>
-					<li class="flex items-start gap-2"><span class="text-orange-500"><svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M12 4v16"/><path d="M4 12h16"/></svg></span><span><b class="font-bold">Descuentos Exclusivos</b> <span class="text-slate-500 text-sm">Condiciones especiales para revendedores</span></span></li>
-					<li class="flex items-start gap-2"><span class="text-orange-500"><svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M3 12h18"/><path d="M12 3v18"/></svg></span><span><b class="font-bold">Márgenes Competitivos</b> <span class="text-slate-500 text-sm">Mejores precios para maximizar tus ganancias</span></span></li>
-					<li class="flex items-start gap-2"><span class="text-orange-500"><svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><circle cx="12" cy="8" r="4"/><path d="M6 20v-2a4 4 0 0 1 4-4h4a4 4 0 0 1 4 4v2"/></svg></span><span><b class="font-bold">Asesoría Personalizada</b> <span class="text-slate-500 text-sm">Soporte dedicado para tu negocio</span></span></li>
-					<li class="flex items-start gap-2"><span class="text-orange-500"><svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M12 8v8"/><path d="M8 16h8"/></svg></span><span><b class="font-bold">Envíos Programados</b> <span class="text-slate-500 text-sm">Coordiná entregas según tu demanda</span></span></li>
-				</ul>
+
+<section
+	id="modalidades-prime"
+	class="w-full pt-16 md:pt-24 pb-16 md:pb-28 bg-[#f7f7f5] text-[#111]"
+>
+	<div class="max-w-6xl mx-auto px-4 md:px-10">
+		<!-- Encabezado -->
+		<div class="text-center max-w-2xl mx-auto">
+			<p class="text-xs font-bold tracking-[0.22em] uppercase text-[#a8763e] mb-3">
+				Modalidades de compra
+			</p>
+			<h2 class="text-3xl sm:text-4xl lg:text-5xl font-black uppercase tracking-tight leading-[1.08] text-[#111]">
+				Elegí cómo <span class="text-[#a8763e]">potenciarte</span>
+			</h2>
+			<p class="mt-4 text-sm sm:text-base text-black/60 leading-relaxed">
+				Soluciones flexibles para tu entrenamiento personal o para hacer crecer tu negocio con marcas originales.
+			</p>
 		</div>
-		<a href={buildWhatsappUrl(whatsappConfig.mayorista)} target="_blank" rel="noopener" class="mt-auto inline-block bg-gradient-to-r from-orange-500 to-orange-600 hover:from-orange-600 hover:to-orange-700 text-white font-bold py-3 px-6 rounded-xl transition-all text-center shadow-lg hover:shadow-xl text-base mx-auto">Contactar</a>
+
+		<!-- Switch táctil 01 / 02 -->
+		<div class="mt-10 flex justify-center">
+			<div
+				role="tablist"
+				aria-label="Seleccionar modalidad de compra"
+				class="inline-grid grid-cols-2 p-1.5 rounded-xl bg-[#EBE9E4] border border-[#DFDCD5] shadow-inner w-full max-w-md"
+			>
+				<button
+					type="button"
+					role="tab"
+					data-tab="minorista"
+					aria-selected="true"
+					class="tab-btn relative flex items-center justify-center gap-2 py-3 px-4 rounded-lg text-xs sm:text-sm font-extrabold uppercase tracking-wider transition-all duration-300 bg-[#111] text-white shadow-md cursor-pointer"
+				>
+					<span class="tab-num text-[#a8763e] font-black">01</span>
+					<span>Minorista</span>
+				</button>
+
+				<button
+					type="button"
+					role="tab"
+					data-tab="mayorista"
+					aria-selected="false"
+					class="tab-btn relative flex items-center justify-center gap-2 py-3 px-4 rounded-lg text-xs sm:text-sm font-extrabold uppercase tracking-wider transition-all duration-300 text-black/60 hover:text-[#111] cursor-pointer"
+				>
+					<span class="tab-num text-[#a8763e]/70 font-black">02</span>
+					<span>Mayorista</span>
+				</button>
 			</div>
-			<!-- Card Minorista -->
-			<div class="relative bg-white border border-black/20 shadow-xl shadow-black/10 rounded-sm p-6 md:p-8 flex flex-col hover:shadow-2xl transition-all duration-300">
-						   <div>
-				<div class="absolute top-0 left-0 w-40 h-40 bg-[#3d2314]/10 rounded-bl-2xl rounded-tr-full opacity-40 -z-10"></div>
-				<div class="flex items-center gap-2 mb-2">
-					<div class="bg-gradient-to-br from-[#5c4033] to-[#3d2314] text-white p-2 rounded-full flex items-center justify-center shadow-lg">
-						<svg class="w-8 h-8" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M12 2a10 10 0 1 1 0 20 10 10 0 0 1 0-20z"/><path d="M16 12h-8" stroke="white" stroke-width="2" stroke-linecap="round"/></svg>
+		</div>
+
+		<!-- PANEL 01: MINORISTA -->
+		<div
+			data-panel="minorista"
+			class="tab-panel mt-10 grid grid-cols-1 lg:grid-cols-12 gap-5 transition-opacity duration-300"
+		>
+			<!-- Bloque principal oscuro -->
+			<div class="lg:col-span-7 relative overflow-hidden rounded-2xl bg-[#111] text-white p-8 sm:p-10 flex flex-col justify-between border border-[#222] shadow-xl">
+				<div class="pointer-events-none absolute -top-24 -right-24 w-72 h-72 rounded-full bg-[#a8763e]/20 blur-3xl"></div>
+
+				<div class="relative z-10">
+					<div class="flex items-center gap-2.5 mb-5">
+						<span class="inline-block w-2 h-2 rounded-full bg-[#a8763e]"></span>
+						<span class="text-[11px] font-bold uppercase tracking-[0.2em] text-[#a8763e]">
+							Para tu hogar · Consumo personal
+						</span>
+					</div>
+
+					<h3 class="text-2xl sm:text-3xl font-black uppercase tracking-tight leading-tight">
+						Tu suplementación, <br class="hidden sm:block" />
+						<span class="text-[#a8763e]">sin vueltas ni mínimos</span>
+					</h3>
+
+					<p class="mt-4 text-sm sm:text-base text-[#B5B5B0] max-w-lg leading-relaxed">
+						Perfecto para vos que buscás calidad y comodidad en cada compra, con atención personalizada y promociones semanales.
+					</p>
+				</div>
+
+				<div class="relative z-10 mt-8 pt-6 border-t border-white/10 flex flex-wrap items-center gap-3">
+					<a
+						href="/productos"
+						class="inline-flex items-center justify-center gap-2 bg-[#a8763e] hover:bg-[#8f6333] text-white text-xs sm:text-sm font-extrabold uppercase tracking-wider px-6 py-3.5 rounded-lg transition-colors duration-200"
+					>
+						Comprar ahora
+						<span aria-hidden="true">→</span>
+					</a>
+					<a
+						href="/combos"
+						class="inline-flex items-center justify-center gap-2 bg-white/5 hover:bg-white/10 text-white border border-white/15 text-xs sm:text-sm font-bold uppercase tracking-wider px-5 py-3.5 rounded-lg transition-colors duration-200"
+					>
+						Ver combos
+					</a>
+				</div>
+			</div>
+
+			<!-- Columna derecha Bento -->
+			<div class="lg:col-span-5 grid grid-cols-1 sm:grid-cols-2 gap-5">
+				<div class="rounded-2xl bg-white p-6 border border-[#E6E4DF] shadow-sm hover:border-[#a8763e]/50 transition-colors flex flex-col justify-between">
+					<div class="flex items-center justify-between mb-4">
+						<span class="text-2xl font-black text-[#a8763e]">01</span>
+						<span class="text-[10px] font-bold uppercase tracking-widest text-[#8A8A84]">Flexibilidad</span>
 					</div>
 					<div>
-						<h2 class="text-xl md:text-2xl font-black text-[#3d2314] leading-tight">Minorista</h2>
-						<p class="text-sm md:text-base text-slate-500 font-semibold">Para tu hogar</p>
+						<h4 class="text-sm font-black uppercase tracking-wide text-[#111]">Compra por unidad</h4>
+						<p class="mt-1.5 text-xs text-black/60 leading-relaxed">
+							Sin mínimos de compra, la cantidad que necesites para tu rutina.
+						</p>
 					</div>
 				</div>
-				<p class="text-slate-600 text-base mb-2 font-medium">Perfecto para vos que buscás calidad y comodidad en cada compra, con atención personalizada y promociones semanales.</p>
-				<ul class="mb-4 space-y-2 text-sm">
-					<li class="flex items-start gap-2"><span class="text-[#5c4033]"><svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><path d="M16 12h-8"/></svg></span><span><b class="font-bold">Compra por Unidad</b> <span class="text-slate-500 text-sm">Sin mínimos de compra, la cantidad que necesites</span></span></li>
-					<li class="flex items-start gap-2"><span class="text-[#5c4033]"><svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M12 19V5"/><path d="M5 12h14"/></svg></span><span><b class="font-bold">Entrega Rápida</b> <span class="text-slate-500 text-sm">Envíos express en 24-48 horas</span></span></li>
-					<li class="flex items-start gap-2"><span class="text-[#5c4033]"><svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><path d="M8 12h8"/></svg></span><span><b class="font-bold">Variedad de Productos</b> <span class="text-slate-500 text-sm">Amplio catálogo de suplementos y accesorios</span></span></li>
-					<li class="flex items-start gap-2"><span class="text-[#5c4033]"><svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M4 17h16"/><path d="M4 21h16"/></svg></span><span><b class="font-bold">Promociones Semanales</b> <span class="text-slate-500 text-sm">Ofertas especiales cada semana</span></span></li>
-					<li class="flex items-start gap-2"><span class="text-[#5c4033]"><svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M12 8v8"/><path d="M8 16h8"/></svg></span><span><b class="font-bold">Atención Personalizada</b> <span class="text-slate-500 text-sm">Consultas y soporte para tu compra</span></span></li>
-				</ul>
+
+				<div class="rounded-2xl bg-white p-6 border border-[#E6E4DF] shadow-sm hover:border-[#a8763e]/50 transition-colors flex flex-col justify-between">
+					<div class="flex items-center justify-between mb-4">
+						<span class="text-2xl font-black text-[#a8763e]">02</span>
+						<span class="text-[10px] font-bold uppercase tracking-widest text-[#8A8A84]">Rapidez</span>
+					</div>
+					<div>
+						<h4 class="text-sm font-black uppercase tracking-wide text-[#111]">Entrega 24–48 hs</h4>
+						<p class="mt-1.5 text-xs text-black/60 leading-relaxed">
+							Envíos express y entregas coordinadas para que no cortes tu entrenamiento.
+						</p>
+					</div>
+				</div>
+
+				<div class="sm:col-span-2 rounded-2xl bg-white p-6 border border-[#E6E4DF] shadow-sm hover:border-[#a8763e]/50 transition-colors">
+					<div class="grid grid-cols-1 sm:grid-cols-2 gap-5 divide-y sm:divide-y-0 sm:divide-x divide-[#ECEAE4]">
+						<div class="pr-0 sm:pr-4">
+							<span class="text-xs font-black text-[#a8763e] tracking-widest">03</span>
+							<h4 class="mt-1 text-sm font-black uppercase tracking-wide text-[#111]">Promos semanales</h4>
+							<p class="mt-1 text-xs text-black/60 leading-relaxed">
+								Ofertas especiales cada semana y amplio catálogo de suplementos.
+							</p>
+						</div>
+						<div class="pt-4 sm:pt-0 sm:pl-5">
+							<span class="text-xs font-black text-[#a8763e] tracking-widest">04</span>
+							<h4 class="mt-1 text-sm font-black uppercase tracking-wide text-[#111]">Atención personalizada</h4>
+							<p class="mt-1 text-xs text-black/60 leading-relaxed">
+								Consultas y soporte directo para elegir lo ideal según tu objetivo.
+							</p>
+						</div>
+					</div>
+				</div>
+			</div>
 		</div>
-		<a href="/productos" class="mt-auto inline-block bg-gradient-to-r from-[#5c4033] to-[#3d2314] hover:from-[#3d2314] hover:to-[#2a1810] text-white font-bold py-3 px-6 rounded-xl transition-all text-center shadow-lg hover:shadow-xl text-base mx-auto">Comprar Ahora</a>
+
+		<!-- PANEL 02: MAYORISTA -->
+		<div
+			data-panel="mayorista"
+			class="tab-panel hidden mt-10 grid grid-cols-1 lg:grid-cols-12 gap-5 transition-opacity duration-300"
+		>
+			<!-- Bloque principal oscuro -->
+			<div class="lg:col-span-7 relative overflow-hidden rounded-2xl bg-[#111] text-white p-8 sm:p-10 flex flex-col justify-between border border-[#a8763e]/40 shadow-xl">
+				<div class="pointer-events-none absolute -bottom-24 -right-24 w-80 h-80 rounded-full bg-[#a8763e]/25 blur-3xl"></div>
+
+				<div class="relative z-10">
+					<div class="flex items-center gap-2.5 mb-5">
+						<span class="inline-block w-2 h-2 rounded-full bg-[#a8763e]"></span>
+						<span class="text-[11px] font-bold uppercase tracking-[0.2em] text-[#a8763e]">
+							Para tu negocio · Tiendas, gimnasios y dietéticas
+						</span>
+					</div>
+
+					<h3 class="text-2xl sm:text-3xl font-black uppercase tracking-tight leading-tight">
+						Abastecé tu local con <br class="hidden sm:block" />
+						<span class="text-[#a8763e]">márgenes competitivos</span>
+					</h3>
+
+					<p class="mt-4 text-sm sm:text-base text-[#B5B5B0] max-w-lg leading-relaxed">
+						Ideal para tiendas, gimnasios y dietéticas que buscan los mejores precios y condiciones del mercado con stock constante.
+					</p>
+				</div>
+
+				<div class="relative z-10 mt-8 pt-6 border-t border-white/10 flex flex-wrap items-center gap-3">
+					<a
+						href={buildWhatsappUrl(whatsappConfig.mayorista)}
+						target="_blank"
+						rel="noopener"
+						class="inline-flex items-center justify-center gap-2 bg-[#a8763e] hover:bg-[#8f6333] text-white text-xs sm:text-sm font-extrabold uppercase tracking-wider px-6 py-3.5 rounded-lg transition-colors duration-200"
+					>
+						Contactar
+						<span aria-hidden="true">→</span>
+					</a>
+					<a
+						href="/productos"
+						class="inline-flex items-center justify-center gap-2 bg-white/5 hover:bg-white/10 text-white border border-white/15 text-xs sm:text-sm font-bold uppercase tracking-wider px-5 py-3.5 rounded-lg transition-colors duration-200"
+					>
+						Ver productos
+					</a>
+				</div>
+			</div>
+
+			<!-- Columna derecha Bento Mayorista -->
+			<div class="lg:col-span-5 grid grid-cols-1 sm:grid-cols-2 gap-5">
+				<div class="rounded-2xl bg-white p-6 border border-[#E6E4DF] shadow-sm hover:border-[#a8763e]/50 transition-colors flex flex-col justify-between">
+					<div class="flex items-center justify-between mb-4">
+						<span class="text-2xl font-black text-[#a8763e]">01</span>
+						<span class="text-[10px] font-bold uppercase tracking-widest text-[#8A8A84]">Volumen</span>
+					</div>
+					<div>
+						<h4 class="text-sm font-black uppercase tracking-wide text-[#111]">Descuentos exclusivos</h4>
+						<p class="mt-1.5 text-xs text-black/60 leading-relaxed">
+							Mejores precios según cantidad y condiciones especiales para revendedores.
+						</p>
+					</div>
+				</div>
+
+				<div class="rounded-2xl bg-white p-6 border border-[#E6E4DF] shadow-sm hover:border-[#a8763e]/50 transition-colors flex flex-col justify-between">
+					<div class="flex items-center justify-between mb-4">
+						<span class="text-2xl font-black text-[#a8763e]">02</span>
+						<span class="text-[10px] font-bold uppercase tracking-widest text-[#8A8A84]">Rentabilidad</span>
+					</div>
+					<div>
+						<h4 class="text-sm font-black uppercase tracking-wide text-[#111]">Márgenes competitivos</h4>
+						<p class="mt-1.5 text-xs text-black/60 leading-relaxed">
+							Precios pensados para maximizar tus ganancias con marcas de alta rotación.
+						</p>
+					</div>
+				</div>
+
+				<div class="sm:col-span-2 rounded-2xl bg-white p-6 border border-[#E6E4DF] shadow-sm hover:border-[#a8763e]/50 transition-colors">
+					<div class="grid grid-cols-1 sm:grid-cols-2 gap-5 divide-y sm:divide-y-0 sm:divide-x divide-[#ECEAE4]">
+						<div class="pr-0 sm:pr-4">
+							<span class="text-xs font-black text-[#a8763e] tracking-widest">03</span>
+							<h4 class="mt-1 text-sm font-black uppercase tracking-wide text-[#111]">Envíos programados</h4>
+							<p class="mt-1 text-xs text-black/60 leading-relaxed">
+								Coordiná entregas periódicas según la demanda de tu negocio.
+							</p>
+						</div>
+						<div class="pt-4 sm:pt-0 sm:pl-5">
+							<span class="text-xs font-black text-[#a8763e] tracking-widest">04</span>
+							<h4 class="mt-1 text-sm font-black uppercase tracking-wide text-[#111]">Asesoría personalizada</h4>
+							<p class="mt-1 text-xs text-black/60 leading-relaxed">
+								Soporte dedicado para armar tu pedido inicial o reponer stock.
+							</p>
+						</div>
+					</div>
+				</div>
 			</div>
 		</div>
 	</div>
 </section>
+
+<script>
+	function initModalidadesPrime() {
+		const section = document.getElementById('modalidades-prime');
+		if (!section) return;
+
+		const tabs = section.querySelectorAll<HTMLButtonElement>('.tab-btn');
+		const panels = section.querySelectorAll<HTMLElement>('.tab-panel');
+
+		tabs.forEach((tab) => {
+			tab.addEventListener('click', () => {
+				const target = tab.dataset.tab;
+
+				tabs.forEach((btn) => {
+					const isActive = btn.dataset.tab === target;
+					btn.setAttribute('aria-selected', String(isActive));
+
+					if (isActive) {
+						btn.classList.add('bg-[#111]', 'text-white', 'shadow-md');
+						btn.classList.remove('text-black/60', 'hover:text-[#111]');
+						btn.querySelector('.tab-num')?.classList.remove('text-[#a8763e]/70');
+						btn.querySelector('.tab-num')?.classList.add('text-[#a8763e]');
+					} else {
+						btn.classList.remove('bg-[#111]', 'text-white', 'shadow-md');
+						btn.classList.add('text-black/60', 'hover:text-[#111]');
+						btn.querySelector('.tab-num')?.classList.add('text-[#a8763e]/70');
+						btn.querySelector('.tab-num')?.classList.remove('text-[#a8763e]');
+					}
+				});
+
+				panels.forEach((panel) => {
+					if (panel.dataset.panel === target) {
+						panel.classList.remove('hidden');
+					} else {
+						panel.classList.add('hidden');
+					}
+				});
+			});
+		});
+	}
+
+	initModalidadesPrime();
+	document.addEventListener('astro:after-swap', initModalidadesPrime);
+</script>
