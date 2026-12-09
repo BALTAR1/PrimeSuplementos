@@ -1,4 +1,4 @@
-import { useState, useEffect } from 'react';
+import { useState, useEffect, useRef } from 'react';
 
 // Cantidad de marcas visibles antes de pulsar "Ver todas"
 const MARCAS_VISIBLES = 5;
@@ -37,6 +37,7 @@ export default function FilterSidebar({
 
     // Estado para mostrar todas las marcas o solo las primeras
     const [mostrarTodasMarcas, setMostrarTodasMarcas] = useState(false);
+    const omitirAplicacionInicial = useRef(true);
 
     // Sincronizar estados locales con filtros actuales (importante para mobile)
     useEffect(() => {
@@ -52,6 +53,11 @@ export default function FilterSidebar({
 
     // Aplicar filtros automáticamente cuando hay cambios
     useEffect(() => {
+        if (omitirAplicacionInicial.current) {
+            omitirAplicacionInicial.current = false;
+            return;
+        }
+
         const timer = setTimeout(() => {
             const nuevosFiltros = {
                 busqueda: busqueda.trim(),

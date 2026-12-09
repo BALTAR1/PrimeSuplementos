@@ -194,22 +194,24 @@ export const productosPublicosService = {
         const desde = (pagina - 1) * porPagina;
         const hasta = desde + porPagina - 1;
  
-        // 1) Ofertas activas y vigentes (se cargan ANTES de consultar productos,
-        //    porque con "Solo Ofertas" hay que filtrar en la consulta, no después de paginar)
-        let ofertasActivas = [];
-        try {
-            const { data: ofertasData, error: errorOfertas } = await aplicarVigencia(
-                supabase.from('ofertas').select('*').eq('activo', true)
-            );
- 
-            if (!errorOfertas && ofertasData) {
-                ofertasActivas = ofertasData;
-            } else if (errorOfertas) {
-                console.error('Error al cargar ofertas:', errorOfertas);
+        // Para el catálogo normal, las ofertas se cargan en paralelo con los productos.
+        // Solo "Solo Ofertas" necesita esperar sus IDs antes de filtrar y paginar.
+        const ofertasPromise = (async () => {
+            try {
+                const { data, error } = await aplicarVigencia(
+                    supabase.from('ofertas').select('*').eq('activo', true)
+                );
+                if (error) {
+                    console.error('Error al cargar ofertas:', error);
+                    return [];
+                }
+                return data || [];
+            } catch (err) {
+                console.error('Excepción al cargar ofertas:', err);
+                return [];
             }
-        } catch (err) {
-            console.error('Excepción al cargar ofertas:', err);
-        }
+        })();
+        let ofertasActivas = soloOfertas ? await ofertasPromise : [];
  
         const idsConOferta = [...new Set(ofertasActivas.map(o => o.producto_id))];
  
@@ -222,7 +224,14 @@ export const productosPublicosService = {
         let query = supabase
             .from('productos')
             .select(`
-                *,
+                producto_id,
+                nombre,
+                precio,
+                imagen_url,
+                stock,
+                mostrar_sin_stock,
+                mostrar_ultimas,
+                marca_id,
                 categorias (
                     categoria_id,
                     nombre
@@ -286,43 +295,49 @@ export const productosPublicosService = {
  
         // Aplica paginación
         query = query.range(desde, hasta);
- 
-        // Ejecuta la consulta con reintentos
-        const result = await retryQuery(async () => {
+
+        // Productos y datos complementarios se solicitan en paralelo.
+        const combosPromise = (async () => {
+            try {
+                const { data, error } = await supabase
+                    .from('combos')
+                    .select(`
+                        combo_id,
+                        nombre,
+                        precio_combo,
+                        activo,
+                        productos:combo_productos(
+                            cantidad,
+                            producto_id
+                        )
+                    `)
+                    .eq('activo', true);
+
+                if (error) {
+                    console.error('Error al cargar combos:', error);
+                    return [];
+                }
+                return data || [];
+            } catch (err) {
+                console.error('Excepción al cargar combos:', err);
+                return [];
+            }
+        })();
+
+        const productosPromise = retryQuery(async () => {
             const queryResult = await query;
             if (queryResult.error) {
                 throw queryResult.error;
             }
             return queryResult;
         });
- 
+        const [result, ofertasResultado, combosActivos] = await Promise.all([
+            productosPromise,
+            soloOfertas ? Promise.resolve(ofertasActivas) : ofertasPromise,
+            combosPromise
+        ]);
+        ofertasActivas = ofertasResultado;
         const { data, count } = result;
- 
-        // 3) Combos activos (sin bloquear si falla)
-        let combosActivos = [];
-        try {
-            const { data: combosData, error: errorCombos } = await supabase
-                .from('combos')
-                .select(`
-                    combo_id,
-                    nombre,
-                    precio_combo,
-                    activo,
-                    productos:combo_productos(
-                        cantidad,
-                        producto_id
-                    )
-                `)
-                .eq('activo', true);
- 
-            if (!errorCombos && combosData) {
-                combosActivos = combosData;
-            } else if (errorCombos) {
-                console.error('Error al cargar combos:', errorCombos);
-            }
-        } catch (err) {
-            console.error('Excepción al cargar combos:', err);
-        }
  
         // Crear mapa de ofertas por producto_id
         const ofertasMap = {};
