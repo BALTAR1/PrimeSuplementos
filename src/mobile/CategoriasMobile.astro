@@ -78,37 +78,38 @@ const categorias = [
     --coverflow-min-brightness: 0.6;
     --coverflow-max-distance: 2;
     --glow-opacity: 0.14;
-    --glow-rise: 10rem;
     position: relative;
     isolation: isolate;
     margin-top: 0;
     padding: 0.5rem max(1rem, env(safe-area-inset-right))
       calc(24px + env(safe-area-inset-bottom))
       max(1rem, env(safe-area-inset-left));
-    /* Transparente: deja ver el mismo fondo de la hero, sin frontera */
-    background: transparent;
+    /* Mismo color que la hero y que el fondo de la página */
+    background-color: #090909;
+    /* Evita el scroll horizontal; el vertical queda libre */
+    overflow-x: clip;
+    overflow-y: visible;
   }
 
   .categorias-mobile > h2 {
     scroll-margin-top: var(--mobile-header-height, 72px);
   }
 
-  /* Glow cobre que nace dentro de la hero y se funde a transparente */
+  /* Glow cobre: nace transparente arriba, así no hay borde visible */
   .categorias-mobile::before {
     position: absolute;
     z-index: 0;
-    top: calc(0px - var(--glow-rise));
-    right: -1rem;
-    left: -1rem;
-    height: calc(var(--glow-rise) + 24rem);
+    top: 0;
+    right: 0;
+    left: 0;
+    height: 26rem;
     background: radial-gradient(
-      ellipse 70% 50% at 50% 40%,
+      ellipse 70% 50% at 50% 42%,
       rgba(207, 138, 75, var(--glow-opacity)),
       transparent 100%
     );
-    /* Desvanece el glow hacia arriba y hacia abajo: sin borde visible */
-    -webkit-mask-image: linear-gradient(to bottom, transparent 0%, #000 35%, #000 70%, transparent 100%);
-    mask-image: linear-gradient(to bottom, transparent 0%, #000 35%, #000 70%, transparent 100%);
+    -webkit-mask-image: linear-gradient(to bottom, transparent 0%, #000 30%, #000 70%, transparent 100%);
+    mask-image: linear-gradient(to bottom, transparent 0%, #000 30%, #000 70%, transparent 100%);
     content: "";
     pointer-events: none;
   }
