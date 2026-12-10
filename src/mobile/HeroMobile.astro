@@ -2,7 +2,7 @@
 // Hero Mobile
 ---
 
-<section class="relative w-full overflow-hidden bg-[#090909] md:hidden">
+<section class="hero-mobile relative w-full overflow-hidden md:hidden">
   <!-- Glow dorado detrás del shaker -->
   <div class="glow-pulse pointer-events-none absolute inset-x-0 top-0 h-[340px] bg-[radial-gradient(circle_at_50%_40%,rgba(198,139,82,0.38),transparent_68%)] sm:h-[380px]"></div>
 
@@ -33,7 +33,7 @@
 
     <div class="mx-auto mt-5 flex w-full max-w-xs flex-col items-center gap-3.5">
       <a
-        href="/productos"
+        href="#categorias-mobile"
         class="w-full rounded-sm bg-[#a8763e] px-6 py-3.5 text-center font-bold uppercase tracking-wider text-white shadow-lg transition-all hover:bg-[#c68b52]"
       >
         Ver productos
@@ -47,15 +47,18 @@
     </div>
 
     <!-- Chips -->
-    <div class="mt-5 flex items-center justify-center gap-2 border-t border-white/10 pt-4 text-[10px] font-bold uppercase tracking-[0.2em] text-white/60">
-      <span>Fuerza</span><span class="text-[#c68b52]">•</span>
-      <span>Energía</span><span class="text-[#c68b52]">•</span>
-      <span>Resultados</span>
+    <div class="mt-5 flex items-center justify-center gap-2 pt-4 text-[10px] font-bold uppercase tracking-[0.2em] text-white/40">
+      Fuerza • Energía • Resultados
     </div>
   </div>
 </section>
 
 <style>
+  .hero-mobile {
+    /* Mismo color de fondo que la sección Categorías */
+    background-color: var(--bg-dark, #0a0a0a);
+  }
+
   .glow-pulse {
     animation: glow-pulse 6s ease-in-out infinite;
   }

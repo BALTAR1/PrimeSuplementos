@@ -1,5 +1,4 @@
 ---
-// Marcas Mobile - Carrusel horizontal simple
 const marcas = [
   { id: 1, nombre: 'HTN', imagen: '/images/marcas/logohtn.png' },
   { id: 2, nombre: 'Star Nutrition', imagen: '/images/marcas/logostar.png' },
@@ -10,56 +9,64 @@ const marcas = [
   { id: 7, nombre: 'Hoch Sport', imagen: '/images/marcas/logohochsport.png' },
   { id: 8, nombre: 'Ultra Tech', imagen: '/images/marcas/logoultratech.png' },
   { id: 9, nombre: 'Vitaminway', imagen: '/images/marcas/logovitamin.png' },
-  { id: 10, nombre: 'Xtrenght Nutrition', imagen: '/images/marcas/logoxtrenght.png' }
+  { id: 10, nombre: 'Xtrenght Nutrition', imagen: '/images/marcas/logoxtrenght.png' },
 ];
 ---
 
-<section class="w-full py-12 bg-[#111111]">
+<section class="w-full bg-[#f7f7f5] py-12">
   <div class="px-4">
-    <h2 class="text-2xl font-black text-white text-center mb-6 uppercase tracking-wider">
-      Marcas de <span class="text-[#c68b52]">Confianza</span>
-    </h2>
-    
-    <div id="marcas-mobile-carousel" class="overflow-hidden pb-4 hide-scrollbar">
-      <div class="marcas-mobile-track flex w-max gap-4 px-2">
-        {[...marcas, ...marcas].map((marca, index) => (
-          <div class="flex-shrink-0 w-24 h-24 bg-white rounded-sm shadow-lg flex items-center justify-center p-3 hover:scale-105 transition-transform border border-[#a8763e]/40">
-              <img 
-                src={marca.imagen} 
-                alt={marca.nombre}
-                aria-hidden={index >= marcas.length ? 'true' : undefined}
-                loading="lazy"
-                decoding="async"
-                class="w-full h-full object-contain"
-              />
-          </div>
-        ))}
+    <div class="mb-8 text-center">
+      <p class="mb-2 text-[11px] font-bold uppercase tracking-[0.22em] text-[#a8763e]">
+        Calidad garantizada
+      </p>
+      <h2 class="text-2xl font-black uppercase tracking-tight text-[#111]">
+        Marcas de <span class="text-[#a8763e]">Confianza</span>
+      </h2>
+      <p class="mx-auto mt-2 max-w-sm text-sm text-black/60">
+        Trabajamos con marcas líderes para ofrecerte productos de calidad.
+      </p>
+    </div>
+
+    <div class="relative mx-auto max-w-lg overflow-hidden py-2">
+      <div class="pointer-events-none absolute inset-y-0 left-0 z-10 w-8 bg-gradient-to-r from-[#f7f7f5] to-transparent"></div>
+      <div class="pointer-events-none absolute inset-y-0 right-0 z-10 w-8 bg-gradient-to-l from-[#f7f7f5] to-transparent"></div>
+      <div class="overflow-hidden">
+        <div class="marcas-mobile-track flex w-max items-center">
+          {[...marcas, ...marcas].map((marca, index) => (
+            <div class="flex-none pr-4">
+              <div class="flex h-24 w-40 items-center justify-center rounded-2xl border border-[#E6E4DF] bg-white p-5 shadow-sm">
+                <img
+                  src={marca.imagen}
+                  alt={`Logo de ${marca.nombre}`}
+                  aria-hidden={index >= marcas.length ? 'true' : undefined}
+                  loading="lazy"
+                  decoding="async"
+                  class="max-h-full max-w-full object-contain"
+                />
+              </div>
+            </div>
+          ))}
+        </div>
       </div>
     </div>
   </div>
 </section>
 
 <style>
-.hide-scrollbar::-webkit-scrollbar {
-  display: none;
-}
-.hide-scrollbar {
-  -ms-overflow-style: none;
-  scrollbar-width: none;
-}
-.marcas-mobile-track {
-  animation: marcas-infinito 32s linear infinite;
-}
-.marcas-mobile-track:active,
-.marcas-mobile-track:hover {
-  animation-play-state: paused;
-}
-@keyframes marcas-infinito {
-  from {
-    transform: translateX(0);
+  .marcas-mobile-track {
+    animation: marcas-infinito-mobile 36s linear infinite;
   }
-  to {
-    transform: translateX(calc(-50% - 0.5rem));
+
+  .marcas-mobile-track:active {
+    animation-play-state: paused;
   }
-}
+
+  @keyframes marcas-infinito-mobile {
+    from {
+      transform: translateX(0);
+    }
+    to {
+      transform: translateX(-50%);
+    }
+  }
 </style>

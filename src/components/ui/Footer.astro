@@ -1,0 +1,57 @@
+---
+const enlaces = [
+  { href: '/', texto: 'Inicio' },
+  { href: '/productos', texto: 'Productos' },
+  { href: '/combos', texto: 'Combos' },
+  { href: '/#marcas', texto: 'Marcas' },
+  { href: '/#mayorista', texto: 'Mayorista' },
+  { href: '/#contacto', texto: 'Contacto' },
+];
+---
+
+<footer class="scroll-mt-24 bg-[#090909] px-4 py-12 text-white md:py-16">
+  <div class="mx-auto grid max-w-7xl gap-10 sm:grid-cols-2 md:grid-cols-3">
+    <div class="text-center sm:text-left">
+      <img
+        src="/images/logo.jpeg"
+        alt="Prime Suplementos"
+        class="mx-auto mb-4 h-20 w-20 object-contain mix-blend-lighten sm:mx-0"
+        loading="lazy"
+      />
+      <h2 class="mb-2 text-lg font-black uppercase tracking-wider">
+        Prime <span class="text-[#c68b52]">Suplementos</span>
+      </h2>
+      <p class="text-sm text-white/55">Encontrá tu mejor versión.</p>
+    </div>
+
+    <nav aria-label="Enlaces del pie de página" class="text-center sm:text-left">
+      <h3 class="mb-4 text-sm font-bold uppercase tracking-wider text-[#c68b52]">Navegación</h3>
+      <ul class="grid grid-cols-2 gap-x-6 gap-y-3 text-sm text-white/65 sm:grid-cols-1">
+        {enlaces.map((enlace) => (
+          <li><a href={enlace.href} class="transition-colors hover:text-[#c68b52]">{enlace.texto}</a></li>
+        ))}
+      </ul>
+    </nav>
+
+    <div class="text-center sm:text-left">
+      <h3 class="mb-4 text-sm font-bold uppercase tracking-wider text-[#c68b52]">Seguinos</h3>
+      <a
+        href="https://www.instagram.com/primesuples.sj/"
+        target="_blank"
+        rel="noopener noreferrer"
+        class="inline-flex items-center gap-2 text-sm text-white/65 transition-colors hover:text-[#c68b52]"
+      >
+        <svg class="h-5 w-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true">
+          <rect x="3" y="3" width="18" height="18" rx="5" />
+          <circle cx="12" cy="12" r="4" />
+          <circle cx="17.5" cy="6.5" r="0.75" fill="currentColor" stroke="none" />
+        </svg>
+        @primesuples.sj
+      </a>
+    </div>
+  </div>
+
+  <p class="mx-auto mt-10 max-w-7xl border-t border-white/10 pt-6 text-center text-xs text-white/40">
+    © {new Date().getFullYear()} Prime Suplementos. Todos los derechos reservados.
+  </p>
+</footer>

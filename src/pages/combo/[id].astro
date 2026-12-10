@@ -14,16 +14,8 @@ const { id } = Astro.params;
 ---
 
 <Layout title="Detalle del Combo - Prime Suplementos">
-    {/* Nav Desktop */}
-    <div class="hidden md:block">
-        <Nav />
-    </div>
-    
-    {/* Nav Mobile */}
-    <div class="block md:hidden">
-        <NavMobile />
-    </div>
-    
+    <div class="hidden md:block"><Nav /></div>
+    <div class="block md:hidden"><NavMobile /></div>
     <MenuBurger />
     
     <main class="min-h-screen bg-gray-50 py-8">

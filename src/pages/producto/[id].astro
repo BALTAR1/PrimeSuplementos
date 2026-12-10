@@ -66,21 +66,13 @@ const productSchema = producto
             set:html={JSON.stringify(productSchema).replace(/</g, '\\u003c')}
         />
     )}
-    {/* Nav Desktop */}
-    <div class="hidden md:block">
-        <Nav />
-    </div>
-    
-    {/* Nav Mobile */}
-    <div class="block md:hidden">
-        <NavMobile />
-    </div>
-    
+    <div class="hidden md:block"><Nav /></div>
+    <div class="block md:hidden"><NavMobile /></div>
     <MenuBurger />
-    
+
     <main class="min-h-screen bg-gray-50 py-8">
         {producto ? (
-            <DetalleProducto client:load productoId={id} productoInicial={producto} />
+            <DetalleProducto client:load productoId={productId} productoInicial={producto} />
         ) : (
             <div class="container mx-auto px-4 py-12">
                 <h1 class="text-2xl font-bold">Producto no encontrado</h1>

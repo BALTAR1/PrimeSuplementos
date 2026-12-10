@@ -7,16 +7,8 @@ import Cart from '../cart/Cart.jsx';
 ---
 
 <Layout title="Carrito de Compras - Prime Suplementos">
-  {/* Nav Desktop */}
-  <div class="hidden md:block">
-    <Nav />
-  </div>
-  
-  {/* Nav Mobile */}
-  <div class="block md:hidden">
-    <NavMobile />
-  </div>
-  
+  <div class="hidden md:block"><Nav /></div>
+  <div class="block md:hidden"><NavMobile /></div>
   <MenuBurger />
   
   <Cart client:load />

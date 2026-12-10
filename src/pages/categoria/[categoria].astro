@@ -5,7 +5,7 @@ import Nav from '../../components/ui/Nav.astro';
 import NavMobile from '../../mobile/NavMobile.astro';
 import MenuBurger from '../../mobile/MenuBurger.astro';
 import HeroProductos from '../../components/desktop/HeroProductos.astro';
-import Footer from '../../components/desktop/Footer.astro';
+import Footer from '../../components/ui/Footer.astro';
 import CatalogoProductos from '../../components/productos/CatalogoProductos.jsx';
 import WhatsAppButton from "../../components/ui/WhatsAppButton.astro";
 import { supabase } from '../../lib/supabaseCliente.js';
@@ -38,16 +38,8 @@ const description = categoriaInfo
 ---
 
 <Layout title={title} description={description} noindex={notFound}>
-    {/* Nav Desktop */}
-    <div class="hidden md:block">
-        <Nav />
-    </div>
-    
-    {/* Nav Mobile */}
-    <div class="block md:hidden">
-        <NavMobile />
-    </div>
-    
+    <div class="hidden md:block"><Nav /></div>
+    <div class="block md:hidden"><NavMobile /></div>
     <MenuBurger />
     
     <!-- Hero Section -->

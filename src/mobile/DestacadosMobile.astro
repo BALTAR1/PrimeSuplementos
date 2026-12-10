@@ -3,6 +3,10 @@ interface Producto {
   producto_id: number;
   nombre: string;
   descripcion?: string;
+  descripcion_destacada?: string;
+  resumen?: string;
+  formato?: string;
+  presentacion?: string;
   precio: number;
   imagen_url?: string;
 }
@@ -35,19 +39,23 @@ function formatearPrecio(precio: number): string {
     {productos.length > 0 ? (
       <div class="flex gap-4 overflow-x-auto pb-4 hide-scrollbar snap-x snap-mandatory px-[calc(50%-8rem)]">
         {productos.map((producto) => (
-          <div class="flex-shrink-0 w-64 snap-center bg-white rounded-sm shadow-lg p-4 border border-black/10">
-            <img
-              src={producto.imagen_url || '/images/desta.svg'}
-              alt={producto.nombre}
-              class="w-24 h-24 object-contain mx-auto mb-3"
-            />
-            <h3 class="text-base font-bold text-[#111] text-center mb-2 line-clamp-2">
+          <div class="flex w-64 flex-shrink-0 snap-center flex-col items-center rounded-sm border border-black/10 bg-white p-4 shadow-lg">
+            <div class="mb-3 flex h-24 w-24 items-center justify-center p-3">
+              <img
+                src={producto.imagen_url || '/images/desta.svg'}
+                alt={producto.nombre}
+                class="h-full w-full object-contain"
+                loading="lazy"
+                decoding="async"
+              />
+            </div>
+            <h3 class="mb-1 line-clamp-2 min-h-12 w-full text-center text-base font-bold text-[#111]">
               {producto.nombre}
             </h3>
-            <p class="text-xs text-black/55 text-center mb-3 line-clamp-2">
-              {producto.descripcion || 'Sin descripción'}
+            <p class="mb-3 line-clamp-1 min-h-5 w-full text-center text-xs text-black/55">
+              {producto.descripcion_destacada || producto.resumen || producto.formato || producto.presentacion || ''}
             </p>
-            <div class="text-xl font-black text-[#a8763e] text-center mb-3">
+            <div class="mt-auto mb-3 text-center text-xl font-black text-[#a8763e]">
               {formatearPrecio(producto.precio)}
             </div>
             <a

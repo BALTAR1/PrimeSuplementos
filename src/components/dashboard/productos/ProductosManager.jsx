@@ -75,6 +75,7 @@ export default function ProductosManager() {
         nombre: '',
         marca: '',
         descripcion: '',
+        descripcion_destacada: '',
         precio: '',
         stock: '',
         categoria_id: '',
@@ -348,6 +349,7 @@ export default function ProductosManager() {
             nombre: '',
             marca: '',
             descripcion: '',
+            descripcion_destacada: '',
             precio: '',
             stock: '',
             categoria_id: '',
@@ -373,6 +375,7 @@ export default function ProductosManager() {
             nombre: producto.nombre,
             marca: obtenerNombreMarca(producto),
             descripcion: producto.descripcion || '',
+            descripcion_destacada: producto.descripcion_destacada || '',
             precio: producto.precio,
             stock: producto.stock,
             categoria_id: producto.categoria_id || '',
@@ -436,6 +439,11 @@ export default function ProductosManager() {
             mostrarNotificacion('Tiene que haber al menos una imagen visible', 'error');
             return;
         }
+        const descripcionDestacada = String(formData.descripcion_destacada || '').trim();
+        if (formData.destacado && !descripcionDestacada) {
+            mostrarNotificacion('Agregá una descripción breve para el producto destacado', 'error');
+            return;
+        }
         const extras = imagenesProducto.filter(img => img !== principal);
 
         // Imágenes adicionales con su orden y visibilidad (se mandan todas juntas)
@@ -453,6 +461,7 @@ export default function ProductosManager() {
                 ...(String(formData.nombre || '').trim() ? { nombre: String(formData.nombre).trim() } : {}),
                 ...(String(formData.marca || '').trim() ? { marca_nombre: String(formData.marca).trim() } : {}),
                 descripcion: formData.descripcion,
+                descripcion_destacada: formData.destacado ? descripcionDestacada : null,
                 ...(formData.precio !== '' ? { precio: parseFloat(formData.precio) } : {}),
                 ...(formData.stock !== '' ? { stock: parseInt(formData.stock, 10) } : {}),
                 ...(principal?.url ? { imagen_url: principal.url } : {}),
@@ -907,10 +916,30 @@ export default function ProductosManager() {
                             {[['activo', 'Producto activo', 'Visible en la tienda'], ['destacado', 'Producto destacado', 'Aparece en la página de inicio'], ['mostrar_ultimas', 'Etiqueta “Últimas”', 'Marca últimas unidades'], ['mostrar_sin_stock', 'Etiqueta “Sin stock”', 'Muestra el cartel de sin stock']].map(([campo, titulo, desc]) => (
                                 <Interruptor key={campo} checked={formData[campo]} onChange={(v) => setFormData((prev) => ({ ...prev, [campo]: v }))} titulo={titulo} desc={desc}>
                                     {campo === 'destacado' && formData.destacado && (
-                                        <div className="mt-3 flex items-center gap-2 border-t border-[#a8763e]/20 pt-3">
-                                            <span className="text-xs font-semibold uppercase text-[#111]/70">Posición</span>
-                                            <input type="number" name="orden_destacado" value={formData.orden_destacado} onChange={handleInputChange} min="1" step="1" placeholder="1" className={`${input} w-20 py-1`} />
-                                            <span className="text-xs text-gray-500">1 = primero, vacío = al final</span>
+                                        <div className="mt-3 space-y-3 border-t border-[#a8763e]/20 pt-3">
+                                            <div className="flex items-center gap-2">
+                                                <span className="text-xs font-semibold uppercase text-[#111]/70">Posición</span>
+                                                <input type="number" name="orden_destacado" value={formData.orden_destacado} onChange={handleInputChange} min="1" step="1" placeholder="1" className={`${input} w-20 py-1`} />
+                                                <span className="text-xs text-gray-500">1 = primero, vacío = al final</span>
+                                            </div>
+                                            <div>
+                                                <label htmlFor="descripcion_destacada" className="mb-1 block text-xs font-semibold uppercase text-[#111]/70">
+                                                    Descripción breve para Home
+                                                </label>
+                                                <textarea
+                                                    id="descripcion_destacada"
+                                                    name="descripcion_destacada"
+                                                    value={formData.descripcion_destacada}
+                                                    onChange={handleInputChange}
+                                                    maxLength={160}
+                                                    rows={2}
+                                                    placeholder="Contá brevemente qué ofrece este producto"
+                                                    className={`${input} w-full resize-y`}
+                                                />
+                                                <p className="mt-1 text-right text-xs text-gray-400">
+                                                    {formData.descripcion_destacada.length}/160 caracteres
+                                                </p>
+                                            </div>
                                         </div>
                                     )}
                                 </Interruptor>

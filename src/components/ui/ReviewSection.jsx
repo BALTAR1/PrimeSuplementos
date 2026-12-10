@@ -61,7 +61,7 @@ export default function ReviewSection() {
                   {'★'.repeat(resena.calificacion)}{'☆'.repeat(5 - resena.calificacion)}
                 </p>
                 <p className="mb-5 h-[4.875rem] line-clamp-3 leading-relaxed text-gray-800">
-                  “{resena.comentario}”
+                  “{resena.comentario.replace(/\s+,/g, ',')}”
                 </p>
                 <div className="border-t border-black/10 pt-4">
                   <p className="font-bold text-[#111]">{resena.nombre}, {resena.ciudad}</p>

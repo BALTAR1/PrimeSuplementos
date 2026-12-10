@@ -12,16 +12,8 @@ const categoriaInicial = Astro.url.searchParams.get('categoria');
 ---
 
 <Layout title="Productos - Prime Suplementos">
-    {/* Nav Desktop */}
-    <div class="hidden md:block">
-        <Nav />
-    </div>
-    
-    {/* Nav Mobile */}
-    <div class="block md:hidden">
-        <NavMobile />
-    </div>
-    
+    <div class="hidden md:block"><Nav /></div>
+    <div class="block md:hidden"><NavMobile /></div>
     <MenuBurger />
 
     <!-- Hero de la página de productos -->

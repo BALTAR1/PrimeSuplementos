@@ -5,6 +5,7 @@ import { addToCart } from '../../hooks/useCart.js';
 /**
  * Componente de detalle de producto - Inspirado en Mercado Libre
  * Muestra información completa: imágenes, descripción, precio, variantes
+ * @param {{ productoId: string | number, productoInicial?: import('../../lib/seoCatalog').CatalogProduct | null }} props
  */
 export default function DetalleProducto({ productoId, productoInicial = null }) {
     const [producto, setProducto] = useState(productoInicial);

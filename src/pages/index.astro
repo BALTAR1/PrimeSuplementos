@@ -4,15 +4,13 @@ import '../styles/global.css';
 import Nav from '../components/ui/Nav.astro';
 import TopAnnouncement from '../components/ui/TopAnnouncement.astro';
 
-// Componentes Desktop
+// Secciones responsive compartidas
 import Hero from '../components/desktop/Hero.astro';
 import Categorias from '../components/desktop/Categorias.astro';
 import Destacados from '../components/desktop/Destacados.astro';
 import Servicios from '../components/desktop/Servicios.astro';
 import Marcas from '../components/desktop/Marcas.astro';
 import Footer from '../components/desktop/Footer.astro';
-
-// Componentes Mobile
 import HeroMobile from '../mobile/HeroMobile.astro';
 import CategoriasMobile from '../mobile/CategoriasMobile.astro';
 import DestacadosMobile from '../mobile/DestacadosMobile.astro';
@@ -31,6 +29,10 @@ interface ProductoDestacado {
     producto_id: number;
     nombre: string;
     descripcion?: string;
+    descripcion_destacada?: string;
+    resumen?: string;
+    formato?: string;
+    presentacion?: string;
     precio: number;
     imagen_url?: string;
 }
@@ -52,71 +54,98 @@ try {
     title="Suplementos deportivos en Argentina | Prime Suplementos"
     description="Comprá proteínas, creatinas, vitaminas y más en Prime Suplementos. Catálogo deportivo con opciones minoristas y mayoristas."
 >
-    {/* Nav Desktop */}
     <div class="hidden md:block">
         <TopAnnouncement />
         <Nav />
     </div>
-    
-    {/* Nav Mobile */}
     <div class="block md:hidden">
         <TopAnnouncement />
         <NavMobile />
     </div>
-    
     <MenuBurger />
-    
-    {/* Versión Desktop (oculta en mobile) */}
-    <div class="hidden md:block">
-        <div class="hero-reveal">
-            <Hero />
-        </div>
-        <div class="scroll-reveal">
-            <Categorias />
-        </div>
-        <div class="scroll-reveal">
-            <Destacados productos={productosDestacados} />
-        </div>
-        <div class="scroll-reveal" id="mayorista">
-            <Servicios />
-        </div>
-        <div class="scroll-reveal" id="marcas">
-            <Marcas />
-        </div>
-        <div class="scroll-reveal" id="contacto">
-            <Footer />
-        </div>
-    </div>
 
-    {/* Versión Mobile (oculta en desktop) */}
-    <div class="block md:hidden">
-        <div class="hero-reveal">
-            <HeroMobile />
+    <div class="hero-reveal hidden md:block"><Hero /></div>
+    <div class="scroll-reveal hidden md:block"><Categorias /></div>
+    <div class="mobile-home-sections">
+        <div class="hero-reveal mobile-hero-reveal block md:hidden"><HeroMobile /></div>
+        <div class="mobile-category-reveal block md:hidden"><CategoriasMobile /></div>
+    </div>
+    <div class="scroll-reveal hidden md:block"><Destacados productos={productosDestacados} /></div>
+    <div class="scroll-reveal block md:hidden"><DestacadosMobile productos={productosDestacados.slice(0, 6)} /></div>
+
+    <section class="scroll-reveal hidden overflow-hidden bg-[#111] px-4 py-12 text-white md:block md:py-16" aria-labelledby="juego-home-desktop">
+        <div class="relative mx-auto flex max-w-6xl flex-col items-center justify-between gap-6 overflow-hidden rounded-2xl border border-[#c68b52]/35 bg-gradient-to-br from-[#24170e] via-[#111] to-[#090909] px-6 py-9 text-center shadow-2xl md:flex-row md:px-12 md:py-12 md:text-left">
+            <div class="pointer-events-none absolute -right-20 -top-24 h-72 w-72 rounded-full bg-[#a8763e]/20 blur-3xl"></div>
+            <div class="relative">
+                <p class="mb-2 text-xs font-bold uppercase tracking-[0.25em] text-[#c68b52]">Desafío Prime</p>
+                <h2 id="juego-home-desktop" class="text-3xl font-black uppercase tracking-tight md:text-5xl">¿Te animás a jugar?</h2>
+                <p class="mt-3 text-sm text-white/65 md:text-base">Entrá a Atrapa los suples y poné a prueba tus reflejos.</p>
+            </div>
+            <a href="/juego.html" class="relative inline-flex shrink-0 items-center justify-center rounded-sm bg-[#c68b52] px-7 py-3.5 font-bold uppercase tracking-wider text-[#111] transition-colors hover:bg-white">
+                Atrapa los suples <span class="ml-2" aria-hidden="true">→</span>
+            </a>
         </div>
-        <div class="scroll-reveal">
-            <CategoriasMobile />
+    </section>
+    <section class="scroll-reveal block overflow-hidden bg-[#111] px-4 py-8 text-white md:hidden" aria-labelledby="juego-home-mobile">
+        <div class="relative overflow-hidden rounded-2xl border border-[#c68b52]/35 bg-gradient-to-br from-[#24170e] via-[#111] to-[#090909] px-5 py-7 text-center shadow-xl">
+            <div class="pointer-events-none absolute -right-16 -top-16 h-48 w-48 rounded-full bg-[#a8763e]/20 blur-3xl"></div>
+            <p class="relative mb-2 text-[10px] font-bold uppercase tracking-[0.22em] text-[#c68b52]">Desafío Prime</p>
+            <h2 id="juego-home-mobile" class="relative text-2xl font-black uppercase tracking-tight">¿Te animás a jugar?</h2>
+            <p class="relative mt-2 text-sm text-white/65">Poné a prueba tus reflejos.</p>
+            <a href="/juego.html" class="relative mt-5 inline-flex w-full items-center justify-center rounded-sm bg-[#c68b52] px-5 py-3 font-bold uppercase tracking-wider text-[#111]">
+                Atrapa los suples <span class="ml-2" aria-hidden="true">→</span>
+            </a>
         </div>
-        <div class="scroll-reveal">
-            <DestacadosMobile productos={productosDestacados.slice(0, 6)} />
-        </div>
-        <div class="scroll-reveal" id="marcas">
-            <MarcasMobile />
-        </div>
-        <div class="scroll-reveal" id="mayorista">
-            <ServiciosMobile />
-        </div>
-        <div class="scroll-reveal">
-            <ReviewSection client:load />
-        </div>
-        <div class="scroll-reveal">
-            <FooterMobile />
-        </div>
+    </section>
+
+    <div id="mayorista" class="scroll-reveal">
+        <div class="hidden md:block"><Servicios /></div>
+        <div class="block md:hidden"><ServiciosMobile /></div>
+    </div>
+    <div id="marcas" class="scroll-reveal">
+        <div class="hidden md:block"><Marcas /></div>
+        <div class="block md:hidden"><MarcasMobile /></div>
+    </div>
+    <div class="scroll-reveal"><ReviewSection client:load /></div>
+    <div id="contacto" class="scroll-reveal">
+        <div class="hidden md:block"><Footer /></div>
+        <div class="block md:hidden"><FooterMobile /></div>
     </div>
 
     <WhatsAppButton />
 </Layout>
 
 <style>
+    .mobile-home-sections {
+        --bg-dark: #111111;
+        --hero-gradient-height: 100px;
+        --category-glow-opacity: 0.08;
+        --category-overlap-margin: 40px;
+        --mobile-header-height: calc(4rem + 1px);
+    }
+
+    .mobile-hero-reveal {
+        position: relative;
+        z-index: 0;
+    }
+
+    .mobile-category-reveal {
+        position: relative;
+        z-index: 1;
+    }
+
+    @media (max-width: 767px) and (prefers-reduced-motion: no-preference) {
+        :global(html) {
+            scroll-behavior: smooth;
+        }
+    }
+
+    @media (max-width: 767px) and (prefers-reduced-motion: reduce) {
+        :global(html) {
+            scroll-behavior: auto;
+        }
+    }
+
     .scroll-reveal {
         opacity: 0;
         transform: translateY(50px);

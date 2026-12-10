@@ -82,7 +82,13 @@ export default function HeroSlider({ banners: bannersIniciales = null }: HeroSli
                 <span className="block text-[#c68b52]">rendimiento</span>
               </h1>
               <p className="text-base md:text-xl text-white/65 max-w-lg mb-8">Suplementación de calidad para acompañar cada objetivo.</p>
-              <a href="/productos" className="inline-block bg-[#a8763e] hover:bg-[#c68b52] text-white px-7 py-3 rounded-sm font-bold uppercase tracking-wider transition-colors">Ver productos</a>
+              <div className="flex flex-col items-center gap-3 sm:flex-row md:justify-start">
+                <a href="/productos" className="inline-block w-full rounded-sm bg-[#a8763e] px-7 py-3 font-bold uppercase tracking-wider text-white transition-colors hover:bg-[#c68b52] sm:w-auto">Ver productos</a>
+                <a href="/combos" className="inline-block w-full rounded-sm border border-white/25 px-7 py-3 text-center font-bold uppercase tracking-wider text-white transition-colors hover:border-[#c68b52] hover:text-[#c68b52] sm:w-auto">Ver combos →</a>
+              </div>
+              <p className="mt-5 text-xs font-bold uppercase tracking-[0.2em] text-white/60 md:hidden">
+                Fuerza • Energía • Resultados
+              </p>
             </div>
             <div className="order-1 md:order-2 relative flex justify-center items-center">
               <img

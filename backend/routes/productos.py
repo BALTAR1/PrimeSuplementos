@@ -3,6 +3,7 @@ from flask import Blueprint, request, jsonify
 from supabase_client import supabase
 # Importamos el decorador para proteger las rutas
 from routes.admin import supabase_token_required
+from productos_utils import normalizar_descripcion_destacada
 
 # Creamos el blueprint para las rutas de productos
 producto_bp = Blueprint('producto', __name__)
@@ -73,8 +74,17 @@ def actualizar_producto(producto_id):
             except (ValueError, TypeError):
                 return jsonify({'error': 'La posición en destacados debe ser un número entero'}), 400
 
+    if 'descripcion_destacada' in data:
+        try:
+            data['descripcion_destacada'] = normalizar_descripcion_destacada(data['descripcion_destacada'])
+        except ValueError as error:
+            return jsonify({'error': str(error)}), 400
+
+    if data.get('destacado') is True and not data.get('descripcion_destacada'):
+        return jsonify({'error': 'Se requiere una descripción breve para destacar el producto'}), 400
+
     allowed_fields = {
-        'nombre', 'descripcion', 'precio', 'stock', 'imagen_url',
+        'nombre', 'descripcion', 'descripcion_destacada', 'precio', 'stock', 'imagen_url',
         'activo', 'destacado', 'orden_destacado', 'mostrar_ultimas', 'mostrar_sin_stock',
         'categoria_id', 'marca_id', 'marca_nombre'
     }
@@ -163,15 +173,24 @@ def crear_producto():
     if not isinstance(data['imagen_url'], str) or not data['imagen_url'].strip():
         return jsonify({'error': 'La imagen_url es obligatoria'}), 400
 
+    destacado = str(data.get('destacado', False)).lower() in ['true', '1', 't', 'y', 'yes']
+    try:
+        descripcion_destacada = normalizar_descripcion_destacada(data.get('descripcion_destacada'))
+    except ValueError as error:
+        return jsonify({'error': str(error)}), 400
+    if destacado and not descripcion_destacada:
+        return jsonify({'error': 'Se requiere una descripción breve para destacar el producto'}), 400
+
     # Construir objeto solo con los campos reales
     producto = {
         'nombre': data['nombre'],
         'descripcion': data['descripcion'],
+        'descripcion_destacada': descripcion_destacada,
         'precio': precio,
         'stock': stock,
         'imagen_url': data['imagen_url'],
         'activo': str(data.get('activo', True)).lower() in ['true', '1', 't', 'y', 'yes'],
-        'destacado': str(data.get('destacado', False)).lower() in ['true', '1', 't', 'y', 'yes'],
+        'destacado': destacado,
         'mostrar_ultimas': str(data.get('mostrar_ultimas', False)).lower() in ['true', '1', 't', 'y', 'yes'],
         'mostrar_sin_stock': str(data.get('mostrar_sin_stock', False)).lower() in ['true', '1', 't', 'y', 'yes']
     }

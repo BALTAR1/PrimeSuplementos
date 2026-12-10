@@ -1,72 +1,432 @@
 ---
-// Categorías Mobile - Una categoría por bloque para navegación vertical
-// nombre: texto que se muestra | slug: valor para el filtro de /productos | imagen: foto de la tarjeta
 const categorias = [
   { id: 1, nombre: 'Proteínas', slug: 'proteinas', imagen: '/images/catproteinas.png' },
   { id: 2, nombre: 'Creatinas', slug: 'creatinas', imagen: '/images/catcreatinas.png' },
-  { id: 4, nombre: 'Snacks', slug: 'alimentos-y-snacks', imagen: '/images/catsnacks.png' },
-  { id: 5, nombre: 'Pre entrenos', slug: 'pre-entrenos', imagen: '/images/catpreentrenos.png' },
-  { id: 3, nombre: 'Vitaminas', slug: 'vitaminas', imagen: '/images/catvitaminas.png' },
-  { id: 6, nombre: 'Aminoacidos', slug: 'aminoacidos', imagen: '/images/cataminoacidos.png' },
+  { id: 6, nombre: 'Snacks', slug: 'alimentos-y-snacks', imagen: '/images/catsnacks.png' },
+  { id: 3, nombre: 'Pre-entrenos', slug: 'pre-entrenos', imagen: '/images/catpreentrenos.png' },
+  { id: 4, nombre: 'Vitaminas', slug: 'vitaminas', imagen: '/images/catvitaminas.png' },
+  { id: 5, nombre: 'Aminoácidos', slug: 'aminoacidos', imagen: '/images/cataminoacidos.png' },
 ];
 ---
 
-<section class="w-full bg-[#111111] py-6">
-  <div class="px-4">
-    <h2 class="mb-2 text-2xl font-black uppercase tracking-wider text-center text-white">
-      <span class="text-[#c68b52]">Categorías</span>
-    </h2>
+<section class="categorias-mobile w-full">
+  <h2
+    id="categorias-mobile"
+    class="mb-3 text-center text-2xl font-black uppercase tracking-wider text-white"
+  >
+    Categorías
+  </h2>
 
-    <div class="categorias-mobile-carousel h-[48vh] snap-y snap-mandatory overflow-y-auto overscroll-contain scroll-smooth touch-pan-y">
-        {categorias.map((categoria) => (
-          <a
-            href={`/productos?categoria=${categoria.slug}#productos`}
-            class="flex h-full shrink-0 snap-start items-center justify-center py-3"
-          >
-            <div class="categoria-mobile-card w-[78%] max-w-[290px] overflow-hidden rounded-2xl border border-white/15 bg-gradient-to-br from-[#242424] to-[#151515] shadow-[0_18px_45px_rgba(0,0,0,0.35)]">
-              <div class="relative aspect-[1/0.9] overflow-hidden bg-[#222]">
-                <img
-                  src={categoria.imagen}
-                  alt={categoria.nombre}
-                  loading={categoria.id === 1 ? 'eager' : 'lazy'}
-                  decoding="async"
-                  class="h-full w-full object-cover transition-transform duration-700"
-                />
-                <div class="absolute inset-0 bg-gradient-to-t from-black/70 via-transparent to-transparent"></div>
-                <p class="absolute bottom-4 left-0 right-0 text-center text-xl font-black uppercase tracking-widest text-white drop-shadow-lg">
-                  {categoria.nombre}
-                </p>
-              </div>
-              <div class="flex items-center justify-between px-5 py-4">
-                <span class="text-xs font-semibold uppercase tracking-[0.2em] text-[#c68b52]">Explorar</span>
-                <span class="text-lg text-white/70" aria-hidden="true">→</span>
-              </div>
-            </div>
-          </a>
-        ))}
+  <div class="category-carousel">
+    <div
+      id="categorias-coverflow"
+      class="category-track"
+      role="list"
+      aria-label="Categorías de productos"
+      tabindex="0"
+    >
+      {categorias.map((categoria, index) => (
+        <a
+          href={`/productos?categoria=${categoria.slug}#productos`}
+          class="category-card"
+          data-index={index}
+          role="listitem"
+          aria-current={index === 0 ? 'true' : undefined}
+        >
+          <div class="category-image">
+            <img
+              src={categoria.imagen}
+              alt=""
+              loading={categoria.id === 1 ? 'eager' : 'lazy'}
+              decoding="async"
+            />
+            <div class="category-image-shade"></div>
+            <h3>{categoria.nombre}</h3>
+            <span class="category-arrow" aria-hidden="true">→</span>
+          </div>
+        </a>
+      ))}
     </div>
+  </div>
+
+  <div class="category-progress">
+    <div
+      id="categorias-progress"
+      class="category-progress-track"
+      role="progressbar"
+      aria-label="Progreso de categorías"
+      aria-valuemin="1"
+      aria-valuemax={categorias.length}
+      aria-valuenow="1"
+    >
+      <span id="categorias-progress-fill"></span>
+    </div>
+    <p id="categorias-counter" aria-live="polite" aria-atomic="true">1 / {categorias.length}</p>
   </div>
 </section>
 
 <style>
-  .categorias-mobile-carousel {
-    -ms-overflow-style: none;
-    scrollbar-width: none;
+  .categorias-mobile {
+    --card-w: 62vw;
+    --card-ratio: 1 / 1;
+    --category-overlap: 7vw;
+    --coverflow-rotation: 45;
+    --coverflow-scale-loss: 0.16;
+    --coverflow-opacity-loss: 0.38;
+    --coverflow-brightness-loss: 0.35;
+    --coverflow-min-opacity: 0.55;
+    --coverflow-min-brightness: 0.6;
+    --coverflow-max-distance: 2;
+    --glow-opacity: 0.14;
+    --glow-rise: 10rem;
+    position: relative;
+    isolation: isolate;
+    margin-top: 0;
+    padding: 0.5rem max(1rem, env(safe-area-inset-right))
+      calc(24px + env(safe-area-inset-bottom))
+      max(1rem, env(safe-area-inset-left));
+    /* Transparente: deja ver el mismo fondo de la hero, sin frontera */
+    background: transparent;
   }
 
-  .categorias-mobile-carousel::-webkit-scrollbar {
+  .categorias-mobile > h2 {
+    scroll-margin-top: var(--mobile-header-height, 72px);
+  }
+
+  /* Glow cobre que nace dentro de la hero y se funde a transparente */
+  .categorias-mobile::before {
+    position: absolute;
+    z-index: 0;
+    top: calc(0px - var(--glow-rise));
+    right: -1rem;
+    left: -1rem;
+    height: calc(var(--glow-rise) + 24rem);
+    background: radial-gradient(
+      ellipse 70% 50% at 50% 40%,
+      rgba(207, 138, 75, var(--glow-opacity)),
+      transparent 100%
+    );
+    /* Desvanece el glow hacia arriba y hacia abajo: sin borde visible */
+    -webkit-mask-image: linear-gradient(to bottom, transparent 0%, #000 35%, #000 70%, transparent 100%);
+    mask-image: linear-gradient(to bottom, transparent 0%, #000 35%, #000 70%, transparent 100%);
+    content: "";
+    pointer-events: none;
+  }
+
+  .category-carousel,
+  .category-progress {
+    position: relative;
+    z-index: 1;
+  }
+
+  .category-carousel {
+    perspective: 900px;
+    -webkit-perspective: 900px;
+    overflow-x: clip;
+    overflow-y: visible;
+    margin-inline: -1rem;
+  }
+
+  .category-carousel.category-entry-pending .category-card:not([aria-current='true']) {
+    transform: rotateY(0deg) scale(0.85) !important;
+    opacity: 0.4 !important;
+    filter: brightness(1) !important;
+  }
+
+  .category-carousel.category-entry-animating .category-card {
+    transition:
+      transform 600ms ease-out,
+      opacity 600ms ease-out,
+      filter 600ms ease-out;
+  }
+
+  .category-track {
+    display: flex;
+    align-items: stretch;
+    width: 100%;
+    overflow-x: auto;
+    overflow-y: hidden;
+    padding: 1.5rem calc((100% - var(--card-w)) / 2 + var(--category-overlap));
+    scroll-padding-inline: calc((100% - var(--card-w)) / 2);
+    scroll-snap-type: x mandatory;
+    scrollbar-width: none;
+    -ms-overflow-style: none;
+    overscroll-behavior-x: contain;
+    touch-action: pan-x;
+    background: transparent;
+    border: 0;
+    outline: 0;
+  }
+
+  .category-track::-webkit-scrollbar {
     display: none;
   }
 
-  .categoria-mobile-card {
-    transition: transform 300ms ease, box-shadow 300ms ease;
+  .category-track:focus {
+    outline: none;
   }
 
-  .categoria-mobile-card:active {
-    transform: scale(0.98);
+  .category-card {
+    position: relative;
+    display: block;
+    flex: 0 0 var(--card-w);
+    aspect-ratio: var(--card-ratio);
+    min-width: 0;
+    margin-inline: calc(var(--category-overlap) * -1);
+    overflow: hidden;
+    border: 1px solid rgb(255 255 255 / 12%);
+    border-radius: 0.75rem;
+    background: #181818;
+    color: white;
+    scroll-snap-align: center;
+    scroll-snap-stop: always;
+    transform-style: preserve-3d;
+    transition:
+      transform 240ms ease,
+      opacity 240ms ease,
+      filter 240ms ease,
+      border-color 240ms ease,
+      box-shadow 240ms ease;
+    -webkit-tap-highlight-color: transparent;
   }
 
-  .categoria-mobile-card:active img {
-    transform: scale(1.04);
+  .category-card[aria-current='true'] {
+    border-color: rgb(207 138 75 / 72%);
+    box-shadow: 0 0 22px rgb(207 138 75 / 20%);
+  }
+
+  .category-card:focus-visible {
+    z-index: 200 !important;
+    outline: 3px solid #cf8a4b;
+    outline-offset: -5px;
+  }
+
+  .category-image {
+    position: absolute;
+    inset: 0;
+    overflow: hidden;
+  }
+
+  .category-image img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+  }
+
+  .category-image-shade {
+    position: absolute;
+    inset: 0;
+    background: linear-gradient(to top, rgb(0 0 0 / 82%), rgb(0 0 0 / 8%) 65%, transparent);
+  }
+
+  .category-image h3 {
+    position: absolute;
+    right: 3rem;
+    bottom: 0.75rem;
+    left: 0.75rem;
+    margin: 0;
+    padding: 0.75rem 0;
+    color: white;
+    font-size: clamp(0.9rem, 4vw, 1.15rem);
+    font-weight: 900;
+    letter-spacing: 0.08em;
+    line-height: 1.2;
+    text-align: left;
+    text-transform: uppercase;
+    transition: opacity 180ms ease;
+  }
+
+  .category-arrow {
+    position: absolute;
+    right: 0.75rem;
+    bottom: 0.75rem;
+    display: grid;
+    width: 32px;
+    height: 32px;
+    place-items: center;
+    border: 1px solid rgb(207 138 75 / 80%);
+    border-radius: 50%;
+    color: white;
+    font-size: 1.1rem;
+    line-height: 1;
+    transition:
+      opacity 180ms ease,
+      transform 180ms ease;
+  }
+
+  .category-card:not([aria-current='true']) .category-image h3,
+  .category-card:not([aria-current='true']) .category-arrow {
+    opacity: 0;
+  }
+
+  .category-card[aria-current='true'] .category-arrow {
+    transform: translateX(4px);
+  }
+
+  .category-progress {
+    display: flex;
+    align-items: center;
+    gap: 0.75rem;
+    width: min(72vw, 18rem);
+    margin: 1rem auto 0;
+  }
+
+  .category-progress-track {
+    flex: 1;
+    height: 2px;
+    overflow: hidden;
+    background: rgb(255 255 255 / 18%);
+  }
+
+  .category-progress-track span {
+    display: block;
+    width: 100%;
+    height: 100%;
+    background: #cf8a4b;
+    transform: scaleX(0.166667);
+    transform-origin: left center;
+    transition: transform 180ms ease;
+  }
+
+  .category-progress p {
+    min-width: 2.5rem;
+    margin: 0;
+    color: rgb(255 255 255 / 68%);
+    font-size: 0.7rem;
+    font-variant-numeric: tabular-nums;
+    text-align: right;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .category-card,
+    .category-image h3,
+    .category-arrow,
+    .category-progress-track span {
+      transition: none;
+    }
+
+    .category-card {
+      transform: none !important;
+      filter: none !important;
+      opacity: 1 !important;
+    }
   }
 </style>
+
+<script>
+  const categoryTrack = document.getElementById('categorias-coverflow');
+  const progress = document.getElementById('categorias-progress');
+  const progressFill = document.getElementById('categorias-progress-fill');
+  const counter = document.getElementById('categorias-counter');
+
+  if (categoryTrack && progress && progressFill && counter) {
+    const cards = Array.from(categoryTrack.querySelectorAll<HTMLAnchorElement>('.category-card'));
+    const settings = getComputedStyle(categoryTrack.closest('.categorias-mobile') as HTMLElement);
+    const rotation = Number.parseFloat(settings.getPropertyValue('--coverflow-rotation'));
+    const scaleLoss = Number.parseFloat(settings.getPropertyValue('--coverflow-scale-loss'));
+    const opacityLoss = Number.parseFloat(settings.getPropertyValue('--coverflow-opacity-loss'));
+    const brightnessLoss = Number.parseFloat(settings.getPropertyValue('--coverflow-brightness-loss'));
+    const minOpacity = Number.parseFloat(settings.getPropertyValue('--coverflow-min-opacity'));
+    const minBrightness = Number.parseFloat(settings.getPropertyValue('--coverflow-min-brightness'));
+    const maxDistance = Number.parseFloat(settings.getPropertyValue('--coverflow-max-distance'));
+    const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)');
+    const carousel = categoryTrack.closest('.category-carousel');
+    let activeIndex = -1;
+    let frame = 0;
+    let entryObserver: IntersectionObserver | undefined;
+
+    const updateCoverflow = () => {
+      frame = 0;
+      const trackBounds = categoryTrack.getBoundingClientRect();
+      const center = trackBounds.left + trackBounds.width / 2;
+      let closestDistance = Number.POSITIVE_INFINITY;
+      let closestIndex = 0;
+
+      cards.forEach((card, index) => {
+        const bounds = card.getBoundingClientRect();
+        const distance = (bounds.left + bounds.width / 2 - center) / card.offsetWidth;
+        const absoluteDistance = Math.abs(distance);
+        const falloff = Math.min(absoluteDistance, maxDistance);
+
+        if (absoluteDistance < closestDistance) {
+          closestDistance = absoluteDistance;
+          closestIndex = index;
+        }
+
+        card.style.zIndex = String(100 - Math.round(absoluteDistance * 10));
+        if (!reducedMotion.matches) {
+          card.style.transform = `rotateY(${-distance * rotation}deg) scale(${1 - falloff * scaleLoss})`;
+          card.style.opacity = String(Math.max(minOpacity, 1 - falloff * opacityLoss));
+          card.style.filter = `brightness(${Math.max(minBrightness, 1 - falloff * brightnessLoss)})`;
+        } else {
+          card.style.removeProperty('transform');
+          card.style.removeProperty('opacity');
+          card.style.removeProperty('filter');
+        }
+      });
+
+      cards.forEach((card, index) => {
+        if (index === closestIndex) {
+          card.setAttribute('aria-current', 'true');
+        } else {
+          card.removeAttribute('aria-current');
+        }
+      });
+
+      const previousIndex = activeIndex;
+      const changed = closestIndex !== previousIndex;
+      activeIndex = closestIndex;
+      progress.setAttribute('aria-valuenow', String(activeIndex + 1));
+      progressFill.style.transform = `scaleX(${(activeIndex + 1) / cards.length})`;
+      counter.textContent = `${activeIndex + 1} / ${cards.length}`;
+
+      if (changed && previousIndex !== -1) {
+        try {
+          navigator.vibrate?.(8);
+        } catch {
+          // Haptics are optional and may be blocked by the browser.
+        }
+      }
+    };
+
+    const scheduleUpdate = () => {
+      if (!frame) frame = requestAnimationFrame(updateCoverflow);
+    };
+
+    if (carousel && !reducedMotion.matches && 'IntersectionObserver' in window) {
+      carousel.classList.add('category-entry-pending');
+      entryObserver = new IntersectionObserver((entries) => {
+        if (!entries.some((entry) => entry.isIntersecting)) return;
+        entryObserver?.disconnect();
+        carousel.classList.remove('category-entry-pending');
+        carousel.classList.add('category-entry-animating');
+        window.setTimeout(() => carousel.classList.remove('category-entry-animating'), 600);
+      }, { threshold: 0.3 });
+      entryObserver.observe(carousel);
+    }
+
+    categoryTrack.addEventListener('scroll', scheduleUpdate, { passive: true });
+    window.addEventListener('resize', scheduleUpdate, { passive: true });
+    reducedMotion.addEventListener('change', () => {
+      if (reducedMotion.matches) {
+        entryObserver?.disconnect();
+        carousel?.classList.remove('category-entry-pending', 'category-entry-animating');
+      }
+      scheduleUpdate();
+    });
+
+    cards.forEach((card, index) => {
+      card.addEventListener('click', (event) => {
+        if (index === activeIndex) return;
+        event.preventDefault();
+        card.scrollIntoView({
+          behavior: reducedMotion.matches ? 'auto' : 'smooth',
+          inline: 'center',
+          block: 'nearest',
+        });
+      });
+    });
+
+    updateCoverflow();
+  }
+</script>

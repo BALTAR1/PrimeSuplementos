@@ -2,50 +2,47 @@
 import CartIcon from './CartIcon.jsx';
 ---
 
-<nav class="bg-white border-b border-black/10 shadow-sm">
-    <div class="container mx-auto px-5 py-4">
-        <div class="flex items-center justify-between w-full">
-            {/* Logo y título */}
-            <div class="flex items-center gap-3 min-w-[210px]">
-                <a
-                    href="/juego.html"
-                    aria-label="Jugar a Atrapa los suples"
-                    title="Jugar a Atrapa los suples"
-                    class="w-14 h-14 flex items-center justify-center overflow-hidden"
-                >
-                    <img src="/images/logo-transparent.png" alt="Jugar a Atrapa los suples" class="w-full h-full object-contain" />
-                </a>
-                <div class="text-lg md:text-xl font-black tracking-[0.12em] text-[#111] whitespace-nowrap uppercase">
-                    <a href="/" class="hover:text-[#a8763e] transition-colors">Prime <span class="text-[#a8763e]">Suplementos</span></a>
-                </div>
-            </div>
-            {/* Menú centrado y responsivo */}
-            <div class="hidden md:flex flex-1 justify-center items-center space-x-5 md:space-x-8">
-                <a href="/" class="relative group text-[#111]/75 hover:text-[#a8763e] text-sm md:text-base font-semibold uppercase tracking-wider">
-                    <span>Inicio</span>
-                    <span class="absolute bottom-0 left-0 h-0.5 w-full scale-x-0 transform bg-[#A8763E] transition-transform duration-300 ease-in-out group-hover:scale-x-100"></span>
-                </a>
-                <a href="/productos" class="relative group text-[#111]/75 hover:text-[#a8763e] text-sm md:text-base font-semibold uppercase tracking-wider">
-                    <span>Productos</span>
-                    <span class="absolute bottom-0 left-0 h-0.5 w-full scale-x-0 transform bg-[#A8763E] transition-transform duration-300 ease-in-out group-hover:scale-x-100"></span>
-                </a>
-                <a href="/#marcas" class="relative group text-[#111]/75 hover:text-[#a8763e] text-sm md:text-base font-semibold uppercase tracking-wider">
-                    <span>Marcas</span>
-                    <span class="absolute bottom-0 left-0 h-0.5 w-full scale-x-0 transform bg-[#A8763E] transition-transform duration-300 ease-in-out group-hover:scale-x-100"></span>
-                </a>
-                <a href="/#mayorista" class="relative group text-[#111]/75 hover:text-[#a8763e] text-sm md:text-base font-semibold uppercase tracking-wider">
-                    <span>Mayorista</span>
-                    <span class="absolute bottom-0 left-0 h-0.5 w-full scale-x-0 transform bg-[#A8763E] transition-transform duration-300 ease-in-out group-hover:scale-x-100"></span>
-                </a>
-                <a href="/#contacto" class="relative group text-[#111]/75 hover:text-[#a8763e] text-sm md:text-base font-semibold uppercase tracking-wider">
-                    <span>Contacto</span>
-                    <span class="absolute bottom-0 left-0 h-0.5 w-full scale-x-0 transform bg-[#A8763E] transition-transform duration-300 ease-in-out group-hover:scale-x-100"></span>
-                </a>
-            </div>
-            {/* Carrito */}
-            <div class="flex items-center gap-6 min-w-[60px] justify-end">
-                <CartIcon client:load />
-            </div>
-        </div>
+<nav class="border-b border-black/10 bg-white shadow-sm">
+  <div class="container mx-auto flex h-20 items-center justify-between px-5">
+    <a href="/" class="flex min-w-[210px] items-center gap-3" aria-label="Prime Suplementos, inicio">
+      <img src="/images/logo-transparent.png" alt="" class="h-14 w-14 object-contain" />
+      <span class="whitespace-nowrap text-xl font-black uppercase tracking-[0.08em] text-[#111]">
+        Prime <span class="text-[#a8763e]">Suplementos</span>
+      </span>
+    </a>
+
+    <div class="flex flex-1 items-center justify-center gap-3 lg:gap-4">
+      <a href="/" class="nav-link">Inicio</a>
+      <a href="/productos" class="nav-link">Productos</a>
+      <a href="/combos" class="nav-link">Combos</a>
+      <a href="/#marcas" class="nav-link">Marcas</a>
+      <a href="/#mayorista" class="nav-link">Mayorista</a>
+      <a href="/#contacto" class="nav-link">Contacto</a>
+      <a
+        href="/juego.html"
+        class="whitespace-nowrap rounded-full border border-[#a8763e]/30 bg-[#a8763e]/10 px-2.5 py-1.5 text-[11px] font-bold tracking-wide text-[#8f6333] transition-colors hover:bg-[#a8763e]/20"
+      >
+        Atrapa los suples
+      </a>
     </div>
+
+    <div class="flex min-w-[60px] justify-end">
+      <CartIcon client:load />
+    </div>
+  </div>
 </nav>
+
+<style>
+  .nav-link {
+    color: rgb(17 17 17 / 75%);
+    font-size: 0.75rem;
+    font-weight: 700;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+    transition: color 150ms ease;
+  }
+
+  .nav-link:hover {
+    color: #a8763e;
+  }
+</style>
