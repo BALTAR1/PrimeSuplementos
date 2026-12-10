@@ -52,7 +52,7 @@ import { whatsappConfig, buildWhatsappUrl } from '../config/whatsappMessages.js'
 		</div>
 
 		<!-- PANEL 01: MINORISTA -->
-		<div data-panel="minorista" class="tab-panel-mobile mt-6 space-y-3.5">
+		<div data-panel="minorista" class="tab-panel-mobile mt-6">
 			<!-- Bloque principal oscuro -->
 			<div class="relative overflow-hidden rounded-2xl bg-[#111] text-white p-6 border border-[#222] shadow-lg">
 				<div class="pointer-events-none absolute -top-16 -right-16 w-48 h-48 rounded-full bg-[#a8763e]/20 blur-3xl"></div>
@@ -88,49 +88,61 @@ import { whatsappConfig, buildWhatsappUrl } from '../config/whatsappMessages.js'
 							Ver combos
 						</a>
 					</div>
-				</div>
-			</div>
 
-			<!-- Grilla Bento 2 columnas compacta -->
-			<div class="grid grid-cols-2 gap-3.5">
-				<div class="rounded-2xl bg-white p-4 border border-[#E6E4DF] shadow-sm">
-					<span class="text-lg font-black text-[#a8763e]">01</span>
-					<h4 class="mt-2 text-xs font-black uppercase tracking-wide text-[#111]">Por unidad</h4>
-					<p class="mt-1 text-[11px] text-black/60 leading-relaxed">
-						Sin mínimos de compra, llevá lo que necesites.
-					</p>
-				</div>
-
-				<div class="rounded-2xl bg-white p-4 border border-[#E6E4DF] shadow-sm">
-					<span class="text-lg font-black text-[#a8763e]">02</span>
-					<h4 class="mt-2 text-xs font-black uppercase tracking-wide text-[#111]">Entrega 24–48 hs</h4>
-					<p class="mt-1 text-[11px] text-black/60 leading-relaxed">
-						Envíos rápidos y entregas coordinadas.
-					</p>
-				</div>
-			</div>
-
-			<!-- Card inferior 03 + 04 -->
-			<div class="rounded-2xl bg-white p-5 border border-[#E6E4DF] shadow-sm divide-y divide-[#ECEAE4]">
-				<div class="pb-3.5">
-					<span class="text-[11px] font-black text-[#a8763e] tracking-widest">03</span>
-					<h4 class="mt-0.5 text-xs font-black uppercase tracking-wide text-[#111]">Promos semanales</h4>
-					<p class="mt-1 text-xs text-black/60 leading-relaxed">
-						Ofertas especiales cada semana y amplio catálogo de suplementos.
-					</p>
-				</div>
-				<div class="pt-3.5">
-					<span class="text-[11px] font-black text-[#a8763e] tracking-widest">04</span>
-					<h4 class="mt-0.5 text-xs font-black uppercase tracking-wide text-[#111]">Atención personalizada</h4>
-					<p class="mt-1 text-xs text-black/60 leading-relaxed">
-						Te asesoramos para elegir lo ideal según tu objetivo.
-					</p>
+					<details class="benefits-accordion mt-4">
+						<summary
+							aria-controls="beneficios-minorista-mobile"
+							class="benefits-summary flex cursor-pointer items-center justify-between border-t border-white/10 pt-4 text-xs font-extrabold uppercase tracking-wider text-[#a8763e]"
+						>
+							<span class="benefits-show-label">Mostrar</span>
+							<span class="benefits-hide-label">Ocultar</span>
+							<span class="benefits-chevron" aria-hidden="true">⌄</span>
+						</summary>
+						<ul id="beneficios-minorista-mobile" class="mt-2 divide-y divide-white/10">
+							<li class="flex gap-3 py-3">
+								<span class="text-sm font-black text-[#a8763e]">01</span>
+								<div>
+									<h4 class="text-xs font-black uppercase tracking-wide">Por unidad</h4>
+									<p class="mt-1 text-[11px] leading-relaxed text-white/60">
+										Sin mínimos de compra, llevá lo que necesites.
+									</p>
+								</div>
+							</li>
+							<li class="flex gap-3 py-3">
+								<span class="text-sm font-black text-[#a8763e]">02</span>
+								<div>
+									<h4 class="text-xs font-black uppercase tracking-wide">Entrega 24–48 hs</h4>
+									<p class="mt-1 text-[11px] leading-relaxed text-white/60">
+										Envíos rápidos y entregas coordinadas.
+									</p>
+								</div>
+							</li>
+							<li class="flex gap-3 py-3">
+								<span class="text-sm font-black text-[#a8763e]">03</span>
+								<div>
+									<h4 class="text-xs font-black uppercase tracking-wide">Promos semanales</h4>
+									<p class="mt-1 text-[11px] leading-relaxed text-white/60">
+										Ofertas especiales cada semana y amplio catálogo de suplementos.
+									</p>
+								</div>
+							</li>
+							<li class="flex gap-3 py-3">
+								<span class="text-sm font-black text-[#a8763e]">04</span>
+								<div>
+									<h4 class="text-xs font-black uppercase tracking-wide">Atención personalizada</h4>
+									<p class="mt-1 text-[11px] leading-relaxed text-white/60">
+										Te asesoramos para elegir lo ideal según tu objetivo.
+									</p>
+								</div>
+							</li>
+						</ul>
+					</details>
 				</div>
 			</div>
 		</div>
 
 		<!-- PANEL 02: MAYORISTA -->
-		<div data-panel="mayorista" class="tab-panel-mobile hidden mt-6 space-y-3.5">
+		<div data-panel="mayorista" class="tab-panel-mobile hidden mt-6">
 			<!-- Bloque principal oscuro -->
 			<div class="relative overflow-hidden rounded-2xl bg-[#111] text-white p-6 border border-[#a8763e]/40 shadow-lg">
 				<div class="pointer-events-none absolute -bottom-16 -right-16 w-52 h-52 rounded-full bg-[#a8763e]/25 blur-3xl"></div>
@@ -168,87 +180,144 @@ import { whatsappConfig, buildWhatsappUrl } from '../config/whatsappMessages.js'
 							Ver productos
 						</a>
 					</div>
-				</div>
-			</div>
 
-			<!-- Grilla Bento 2 columnas compacta -->
-			<div class="grid grid-cols-2 gap-3.5">
-				<div class="rounded-2xl bg-white p-4 border border-[#E6E4DF] shadow-sm">
-					<span class="text-lg font-black text-[#a8763e]">01</span>
-					<h4 class="mt-2 text-xs font-black uppercase tracking-wide text-[#111]">Por volumen</h4>
-					<p class="mt-1 text-[11px] text-black/60 leading-relaxed">
-						Descuentos exclusivos según cantidad.
-					</p>
-				</div>
-
-				<div class="rounded-2xl bg-white p-4 border border-[#E6E4DF] shadow-sm">
-					<span class="text-lg font-black text-[#a8763e]">02</span>
-					<h4 class="mt-2 text-xs font-black uppercase tracking-wide text-[#111]">Mejores márgenes</h4>
-					<p class="mt-1 text-[11px] text-black/60 leading-relaxed">
-						Precios pensados para maximizar ganancias.
-					</p>
-				</div>
-			</div>
-
-			<!-- Card inferior 03 + 04 -->
-			<div class="rounded-2xl bg-white p-5 border border-[#E6E4DF] shadow-sm divide-y divide-[#ECEAE4]">
-				<div class="pb-3.5">
-					<span class="text-[11px] font-black text-[#a8763e] tracking-widest">03</span>
-					<h4 class="mt-0.5 text-xs font-black uppercase tracking-wide text-[#111]">Envíos programados</h4>
-					<p class="mt-1 text-xs text-black/60 leading-relaxed">
-						Coordiná reposiciones periódicas según la demanda de tu negocio.
-					</p>
-				</div>
-				<div class="pt-3.5">
-					<span class="text-[11px] font-black text-[#a8763e] tracking-widest">04</span>
-					<h4 class="mt-0.5 text-xs font-black uppercase tracking-wide text-[#111]">Asesoría personalizada</h4>
-					<p class="mt-1 text-xs text-black/60 leading-relaxed">
-						Soporte dedicado para armar tu pedido inicial o reponer stock.
-					</p>
+					<details class="benefits-accordion mt-4">
+						<summary
+							aria-controls="beneficios-mayorista-mobile"
+							class="benefits-summary flex cursor-pointer items-center justify-between border-t border-white/10 pt-4 text-xs font-extrabold uppercase tracking-wider text-[#a8763e]"
+						>
+							<span class="benefits-show-label">Mostrar</span>
+							<span class="benefits-hide-label">Ocultar</span>
+							<span class="benefits-chevron" aria-hidden="true">⌄</span>
+						</summary>
+						<ul id="beneficios-mayorista-mobile" class="mt-2 divide-y divide-white/10">
+							<li class="flex gap-3 py-3">
+								<span class="text-sm font-black text-[#a8763e]">01</span>
+								<div>
+									<h4 class="text-xs font-black uppercase tracking-wide">Por volumen</h4>
+									<p class="mt-1 text-[11px] leading-relaxed text-white/60">
+										Descuentos exclusivos según cantidad.
+									</p>
+								</div>
+							</li>
+							<li class="flex gap-3 py-3">
+								<span class="text-sm font-black text-[#a8763e]">02</span>
+								<div>
+									<h4 class="text-xs font-black uppercase tracking-wide">Mejores márgenes</h4>
+									<p class="mt-1 text-[11px] leading-relaxed text-white/60">
+										Precios pensados para maximizar ganancias.
+									</p>
+								</div>
+							</li>
+							<li class="flex gap-3 py-3">
+								<span class="text-sm font-black text-[#a8763e]">03</span>
+								<div>
+									<h4 class="text-xs font-black uppercase tracking-wide">Envíos programados</h4>
+									<p class="mt-1 text-[11px] leading-relaxed text-white/60">
+										Coordiná reposiciones periódicas según la demanda de tu negocio.
+									</p>
+								</div>
+							</li>
+							<li class="flex gap-3 py-3">
+								<span class="text-sm font-black text-[#a8763e]">04</span>
+								<div>
+									<h4 class="text-xs font-black uppercase tracking-wide">Asesoría personalizada</h4>
+									<p class="mt-1 text-[11px] leading-relaxed text-white/60">
+										Soporte dedicado para armar tu pedido inicial o reponer stock.
+									</p>
+								</div>
+							</li>
+						</ul>
+					</details>
 				</div>
 			</div>
 		</div>
 	</div>
 </section>
 
+<style>
+	.benefits-summary {
+		list-style: none;
+	}
+
+	.benefits-summary::-webkit-details-marker {
+		display: none;
+	}
+
+	.benefits-hide-label {
+		display: none;
+	}
+
+	.benefits-accordion[open] .benefits-show-label {
+		display: none;
+	}
+
+	.benefits-accordion[open] .benefits-hide-label {
+		display: inline;
+	}
+
+	.benefits-chevron {
+		transition: transform 180ms ease;
+	}
+
+	.benefits-accordion[open] .benefits-chevron {
+		transform: rotate(180deg);
+	}
+
+	@media (prefers-reduced-motion: reduce) {
+		.benefits-chevron {
+			transition: none;
+		}
+	}
+</style>
+
 <script>
 	function initModalidadesPrimeMobile() {
 		const section = document.getElementById('modalidades-prime-mobile');
-		if (!section) return;
+		if (!section || section.dataset.tabsInitialized === 'true') return;
 
 		const tabs = section.querySelectorAll<HTMLButtonElement>('.tab-btn-mobile');
 		const panels = section.querySelectorAll<HTMLElement>('.tab-panel-mobile');
 
-		tabs.forEach((tab) => {
-			tab.addEventListener('click', () => {
-				const target = tab.dataset.tab;
+		const selectTab = (target: string | undefined) => {
+			if (!target) return;
 
-				tabs.forEach((btn) => {
-					const isActive = btn.dataset.tab === target;
-					btn.setAttribute('aria-selected', String(isActive));
+			tabs.forEach((btn) => {
+				const isActive = btn.dataset.tab === target;
+				btn.setAttribute('aria-selected', String(isActive));
 
-					if (isActive) {
-						btn.classList.add('bg-[#111]', 'text-white', 'shadow-md');
-						btn.classList.remove('text-black/60');
-						btn.querySelector('.tab-num')?.classList.remove('text-[#a8763e]/70');
-						btn.querySelector('.tab-num')?.classList.add('text-[#a8763e]');
-					} else {
-						btn.classList.remove('bg-[#111]', 'text-white', 'shadow-md');
-						btn.classList.add('text-black/60');
-						btn.querySelector('.tab-num')?.classList.add('text-[#a8763e]/70');
-						btn.querySelector('.tab-num')?.classList.remove('text-[#a8763e]');
-					}
-				});
-
-				panels.forEach((panel) => {
-					if (panel.dataset.panel === target) {
-						panel.classList.remove('hidden');
-					} else {
-						panel.classList.add('hidden');
-					}
-				});
+				if (isActive) {
+					btn.classList.add('bg-[#111]', 'text-white', 'shadow-md');
+					btn.classList.remove('text-black/60');
+					btn.querySelector('.tab-num')?.classList.remove('text-[#a8763e]/70');
+					btn.querySelector('.tab-num')?.classList.add('text-[#a8763e]');
+				} else {
+					btn.classList.remove('bg-[#111]', 'text-white', 'shadow-md');
+					btn.classList.add('text-black/60');
+					btn.querySelector('.tab-num')?.classList.add('text-[#a8763e]/70');
+					btn.querySelector('.tab-num')?.classList.remove('text-[#a8763e]');
+				}
 			});
+
+			panels.forEach((panel) => {
+				panel.classList.toggle('hidden', panel.dataset.panel !== target);
+			});
+		};
+
+		tabs.forEach((tab) => {
+			tab.addEventListener('click', () => selectTab(tab.dataset.tab));
 		});
+
+		const activateWholesaleFromHash = () => {
+			if (window.location.hash === '#mayorista') selectTab('mayorista');
+		};
+
+		document.querySelectorAll<HTMLAnchorElement>('a[href$="#mayorista"]').forEach((link) => {
+			link.addEventListener('click', activateWholesaleFromHash);
+		});
+		window.addEventListener('hashchange', activateWholesaleFromHash);
+		section.dataset.tabsInitialized = 'true';
+		activateWholesaleFromHash();
 	}
 
 	initModalidadesPrimeMobile();

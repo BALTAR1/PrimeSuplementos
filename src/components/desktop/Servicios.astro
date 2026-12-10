@@ -147,7 +147,7 @@ import { whatsappConfig, buildWhatsappUrl } from '../../config/whatsappMessages.
 		<!-- PANEL 02: MAYORISTA -->
 		<div
 			data-panel="mayorista"
-			class="tab-panel hidden mt-10 grid grid-cols-1 lg:grid-cols-12 gap-5 transition-opacity duration-300"
+			class="tab-panel hidden mt-10 grid-cols-1 lg:grid-cols-12 gap-5 transition-opacity duration-300"
 		>
 			<!-- Bloque principal oscuro -->
 			<div class="lg:col-span-7 relative overflow-hidden rounded-2xl bg-[#111] text-white p-8 sm:p-10 flex flex-col justify-between border border-[#a8763e]/40 shadow-xl">
@@ -244,41 +244,52 @@ import { whatsappConfig, buildWhatsappUrl } from '../../config/whatsappMessages.
 <script>
 	function initModalidadesPrime() {
 		const section = document.getElementById('modalidades-prime');
-		if (!section) return;
+		if (!section || section.dataset.tabsInitialized === 'true') return;
 
 		const tabs = section.querySelectorAll<HTMLButtonElement>('.tab-btn');
 		const panels = section.querySelectorAll<HTMLElement>('.tab-panel');
 
-		tabs.forEach((tab) => {
-			tab.addEventListener('click', () => {
-				const target = tab.dataset.tab;
+		const selectTab = (target: string | undefined) => {
+			if (!target) return;
 
-				tabs.forEach((btn) => {
-					const isActive = btn.dataset.tab === target;
-					btn.setAttribute('aria-selected', String(isActive));
+			tabs.forEach((btn) => {
+				const isActive = btn.dataset.tab === target;
+				btn.setAttribute('aria-selected', String(isActive));
 
-					if (isActive) {
-						btn.classList.add('bg-[#111]', 'text-white', 'shadow-md');
-						btn.classList.remove('text-black/60', 'hover:text-[#111]');
-						btn.querySelector('.tab-num')?.classList.remove('text-[#a8763e]/70');
-						btn.querySelector('.tab-num')?.classList.add('text-[#a8763e]');
-					} else {
-						btn.classList.remove('bg-[#111]', 'text-white', 'shadow-md');
-						btn.classList.add('text-black/60', 'hover:text-[#111]');
-						btn.querySelector('.tab-num')?.classList.add('text-[#a8763e]/70');
-						btn.querySelector('.tab-num')?.classList.remove('text-[#a8763e]');
-					}
-				});
-
-				panels.forEach((panel) => {
-					if (panel.dataset.panel === target) {
-						panel.classList.remove('hidden');
-					} else {
-						panel.classList.add('hidden');
-					}
-				});
+				if (isActive) {
+					btn.classList.add('bg-[#111]', 'text-white', 'shadow-md');
+					btn.classList.remove('text-black/60', 'hover:text-[#111]');
+					btn.querySelector('.tab-num')?.classList.remove('text-[#a8763e]/70');
+					btn.querySelector('.tab-num')?.classList.add('text-[#a8763e]');
+				} else {
+					btn.classList.remove('bg-[#111]', 'text-white', 'shadow-md');
+					btn.classList.add('text-black/60', 'hover:text-[#111]');
+					btn.querySelector('.tab-num')?.classList.add('text-[#a8763e]/70');
+					btn.querySelector('.tab-num')?.classList.remove('text-[#a8763e]');
+				}
 			});
+
+			panels.forEach((panel) => {
+				const isActive = panel.dataset.panel === target;
+				panel.classList.toggle('hidden', !isActive);
+				panel.classList.toggle('grid', isActive);
+			});
+		};
+
+		tabs.forEach((tab) => {
+			tab.addEventListener('click', () => selectTab(tab.dataset.tab));
 		});
+
+		const activateWholesaleFromHash = () => {
+			if (window.location.hash === '#mayorista') selectTab('mayorista');
+		};
+
+		document.querySelectorAll<HTMLAnchorElement>('a[href$="#mayorista"]').forEach((link) => {
+			link.addEventListener('click', activateWholesaleFromHash);
+		});
+		window.addEventListener('hashchange', activateWholesaleFromHash);
+		section.dataset.tabsInitialized = 'true';
+		activateWholesaleFromHash();
 	}
 
 	initModalidadesPrime();
