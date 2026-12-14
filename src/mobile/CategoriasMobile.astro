@@ -49,25 +49,11 @@ const categorias = [
     </div>
   </div>
 
-  <div class="category-progress">
-    <div
-      id="categorias-progress"
-      class="category-progress-track"
-      role="progressbar"
-      aria-label="Progreso de categorías"
-      aria-valuemin="1"
-      aria-valuemax={categorias.length}
-      aria-valuenow="1"
-    >
-      <span id="categorias-progress-fill"></span>
-    </div>
-    <p id="categorias-counter" aria-live="polite" aria-atomic="true">1 / {categorias.length}</p>
-  </div>
 </section>
 
 <style>
   .categorias-mobile {
-    --card-w: 62vw;
+    --card-w: 66vw;
     --card-ratio: 1 / 1;
     --category-overlap: 7vw;
     --coverflow-rotation: 45;
@@ -129,8 +115,7 @@ const categorias = [
     pointer-events: none;
   }
 
-  .category-carousel,
-  .category-progress {
+  .category-carousel {
     position: relative;
     z-index: 1;
   }
@@ -295,45 +280,10 @@ const categorias = [
     transform: translateX(4px);
   }
 
-  .category-progress {
-    display: flex;
-    align-items: center;
-    gap: 0.75rem;
-    width: min(72vw, 18rem);
-    margin: 0.5rem auto 0;
-  }
-
-  .category-progress-track {
-    flex: 1;
-    height: 2px;
-    overflow: hidden;
-    background: rgb(255 255 255 / 18%);
-  }
-
-  .category-progress-track span {
-    display: block;
-    width: 100%;
-    height: 100%;
-    background: #cf8a4b;
-    transform: scaleX(0.166667);
-    transform-origin: left center;
-    transition: transform 180ms ease;
-  }
-
-  .category-progress p {
-    min-width: 2.5rem;
-    margin: 0;
-    color: rgb(255 255 255 / 68%);
-    font-size: 0.7rem;
-    font-variant-numeric: tabular-nums;
-    text-align: right;
-  }
-
   @media (prefers-reduced-motion: reduce) {
     .category-card,
     .category-image h3,
-    .category-arrow,
-    .category-progress-track span {
+    .category-arrow {
       transition: none;
     }
 
@@ -350,11 +300,8 @@ const categorias = [
 
 <script>
   const categoryTrack = document.getElementById('categorias-coverflow');
-  const progress = document.getElementById('categorias-progress');
-  const progressFill = document.getElementById('categorias-progress-fill');
-  const counter = document.getElementById('categorias-counter');
 
-  if (categoryTrack && progress && progressFill && counter) {
+  if (categoryTrack) {
     const cards = Array.from(categoryTrack.querySelectorAll<HTMLAnchorElement>('.category-card'));
     const settings = getComputedStyle(categoryTrack.closest('.categorias-mobile') as HTMLElement);
     const rotation = Number.parseFloat(settings.getPropertyValue('--coverflow-rotation'));
@@ -424,10 +371,6 @@ const categorias = [
             card.removeAttribute('aria-current');
           }
         });
-
-        progress.setAttribute('aria-valuenow', String(activeIndex + 1));
-        progressFill.style.transform = `scaleX(${(activeIndex + 1) / cards.length})`;
-        counter.textContent = `${activeIndex + 1} / ${cards.length}`;
 
         if (previousIndex !== -1) {
           try {
