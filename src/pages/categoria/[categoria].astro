@@ -7,7 +7,6 @@ import MenuBurger from '../../mobile/MenuBurger.astro';
 import HeroProductos from '../../components/desktop/HeroProductos.astro';
 import Footer from '../../components/ui/Footer.astro';
 import CatalogoProductos from '../../components/productos/CatalogoProductos.jsx';
-import WhatsAppButton from "../../components/ui/WhatsAppButton.astro";
 import { supabase } from '../../lib/supabaseCliente.js';
 import { slugifyCategory } from '../../lib/seoCatalog';
 
@@ -77,7 +76,6 @@ const description = categoriaInfo
                     busquedaInicial=""
                     soloOfertas={false}
                 />
-                <WhatsAppButton />
             </section>
         </>
     ) : (

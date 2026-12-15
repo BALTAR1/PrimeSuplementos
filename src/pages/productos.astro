@@ -6,7 +6,6 @@ import NavMobile from '../mobile/NavMobile.astro';
 import MenuBurger from '../mobile/MenuBurger.astro';
 import HeroProductos from '../components/desktop/HeroProductos.astro';
 import CatalogoProductos from '../components/productos/CatalogoProductos.jsx';
-import WhatsAppButton from "../components/ui/WhatsAppButton.astro";
 
 const categoriaInicial = Astro.url.searchParams.get('categoria');
 ---
@@ -27,7 +26,6 @@ const categoriaInicial = Astro.url.searchParams.get('categoria');
             busquedaInicial=""
             soloOfertas={false}
         />
-        <WhatsAppButton />
     </section>
     
 </Layout>

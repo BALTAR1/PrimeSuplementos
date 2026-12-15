@@ -6,7 +6,6 @@ import NavMobile from '../mobile/NavMobile.astro';
 import MenuBurger from '../mobile/MenuBurger.astro';
 import HeroProductos from '../components/desktop/HeroProductos.astro';
 import CatalogoCombos from '../components/combos/CatalogoCombos.jsx';
-import WhatsAppButton from "../components/ui/WhatsAppButton.astro";
 ---
 
 <Layout title="Combos - Prime Suplementos">
@@ -20,7 +19,6 @@ import WhatsAppButton from "../components/ui/WhatsAppButton.astro";
     <!-- Catálogo de Combos -->
     <section class="bg-gray-50 py-12">
         <CatalogoCombos client:only="react" />
-        <WhatsAppButton />
     </section>
     
 </Layout>
