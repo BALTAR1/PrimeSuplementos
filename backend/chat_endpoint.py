@@ -50,6 +50,12 @@ GEMINI_TIMEOUT_MS = 25_000      # tiempo maximo por cada llamada a Gemini (milis
 PRESUPUESTO_SEGUNDOS = 30       # no se inicia un intento nuevo pasado este tiempo
 # Peor caso: 25 s + 25 s = 50 s, que sigue por debajo del timeout = 60 de gunicorn.
 
+# Cuánto "piensa" el modelo antes de responder (modelos Gemini 3.x):
+# minimal (más rápido), low, medium (default de Google), high.
+# Se puede cambiar con la variable de entorno GEMINI_THINKING_LEVEL.
+# Poné "off" para no enviar este parámetro.
+GEMINI_THINKING_LEVEL = os.environ.get("GEMINI_THINKING_LEVEL", "minimal").strip().lower()
+
 # Tabla y columnas de Supabase (según tu base).
 TABLA = "productos"
 COL_ID = "producto_id"
@@ -246,14 +252,32 @@ def _es_error_temporal(err):
     )
 
 
-def _generar_respuesta(historial, instrucciones):
-    config = types.GenerateContentConfig(
+def _armar_config(instrucciones, con_thinking=True):
+    kwargs = dict(
         system_instruction=instrucciones,
         temperature=0.6,
         max_output_tokens=2048,
     )
+    if con_thinking and GEMINI_THINKING_LEVEL not in ("", "off", "default"):
+        try:
+            kwargs["thinking_config"] = types.ThinkingConfig(
+                thinking_level=GEMINI_THINKING_LEVEL
+            )
+        except Exception as e:  # versión vieja de la librería sin thinking_level
+            print(f"[chat] No se pudo usar thinking_level ({e}); sigo sin ese parámetro")
+    return types.GenerateContentConfig(**kwargs)
+
+
+def _es_error_de_config(err):
+    """True si Gemini rechazó la configuración (por ejemplo el nivel de pensamiento)."""
+    msg = str(err).upper()
+    return "400" in msg and ("THINKING" in msg or "INVALID_ARGUMENT" in msg)
+
+
+def _generar_respuesta(historial, instrucciones):
     inicio = time.time()
     ultimo_error = None
+    usar_thinking = True
 
     for modelo in _modelos_a_probar():
         for intento in (1, 2):
@@ -266,7 +290,7 @@ def _generar_respuesta(historial, instrucciones):
                 resp = _gemini().models.generate_content(
                     model=modelo,
                     contents=historial,
-                    config=config,
+                    config=_armar_config(instrucciones, usar_thinking),
                 )
                 print(
                     f"[chat] Gemini {modelo} respondió en {time.time() - t_llamada:.1f}s "
@@ -276,6 +300,11 @@ def _generar_respuesta(historial, instrucciones):
             except Exception as e:
                 ultimo_error = e
                 print(f"[chat] Error con Gemini ({modelo}, intento {intento}): {e}")
+                if usar_thinking and _es_error_de_config(e):
+                    # El modelo rechazó el nivel de pensamiento: reintenta sin ese parámetro
+                    print("[chat] Reintento sin thinking_level")
+                    usar_thinking = False
+                    continue
                 if _es_error_temporal(e) and intento == 1:
                     time.sleep(1.0)
                     continue
