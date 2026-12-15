@@ -7,12 +7,13 @@ Uso en tu app.py:
     init_chat(app)
 
 Variables de entorno (en Render > Environment):
-    GEMINI_API_KEY        clave de Google AI Studio
-    SUPABASE_URL          https://xxxx.supabase.co
-    SUPABASE_KEY          clave de Supabase (SOLO en el servidor, nunca en el front)
-    WHATSAPP_URL          https://wa.me/549XXXXXXXXXX   (opcional)
-    GEMINI_MODEL          opcional, por defecto gemini-3.5-flash-lite
-    LIMITE_DIARIO_GLOBAL  opcional, tope de consultas por dia de todo el sitio (800)
+    GEMINI_API_KEY          clave de Google AI Studio
+    SUPABASE_URL            https://xxxx.supabase.co
+    SUPABASE_KEY            clave de Supabase (SOLO en el servidor, nunca en el front)
+    WHATSAPP_URL            https://wa.me/549XXXXXXXXXX   (opcional)
+    GEMINI_MODEL            opcional, por defecto gemini-3.5-flash-lite
+    GEMINI_FALLBACK_MODELS  opcional, lista separada por comas de modelos de respaldo
+    LIMITE_DIARIO_GLOBAL    opcional, tope de consultas por dia de todo el sitio (800)
 """
 import os
 import threading
@@ -31,7 +32,10 @@ from werkzeug.middleware.proxy_fix import ProxyFix
 # CONFIGURACION (lo unico que probablemente tengas que ajustar)
 # ---------------------------------------------------------------------------
 GEMINI_API_KEY = os.environ.get("GEMINI_API_KEY", "")
-GEMINI_MODEL = os.environ.get("GEMINI_MODEL", "gemini-3.5-flash-lite")
+GEMINI_MODEL = os.environ.get("GEMINI_MODEL", "gemini-3.5-flash-lite").strip()
+GEMINI_FALLBACK_MODELS = os.environ.get(
+    "GEMINI_FALLBACK_MODELS", "gemini-3.5-flash-lite,gemini-4-hydrogen"
+)
 SUPABASE_URL = os.environ.get("SUPABASE_URL", "").rstrip("/")
 SUPABASE_KEY = os.environ.get("SUPABASE_KEY", "")
 WHATSAPP_URL = os.environ.get("WHATSAPP_URL", "")
@@ -196,7 +200,7 @@ def dentro_del_tope_diario():
 
 
 # ---------------------------------------------------------------------------
-# ENDPOINT
+# ENDPOINT Y LLAMADA A GEMINI CON REINTENTOS Y RESPALDO
 # ---------------------------------------------------------------------------
 chat_bp = Blueprint("chat", __name__)
 limiter = Limiter(key_func=get_remote_address, storage_uri="memory://")
@@ -208,6 +212,58 @@ def _gemini():
     if _client is None:
         _client = genai.Client(api_key=GEMINI_API_KEY)
     return _client
+
+
+def _modelos_a_probar():
+    """Devuelve la lista ordenada y sin duplicados: modelo principal + respaldos."""
+    candidatos = [GEMINI_MODEL] + [
+        m.strip() for m in GEMINI_FALLBACK_MODELS.split(",") if m.strip()
+    ]
+    vistos = set()
+    ordenados = []
+    for m in candidatos:
+        if m and m not in vistos:
+            vistos.add(m)
+            ordenados.append(m)
+    return ordenados
+
+
+def _es_error_temporal(err):
+    msg = str(err).upper()
+    return any(
+        k in msg for k in ("503", "429", "UNAVAILABLE", "RESOURCE_EXHAUSTED", "OVERLOADED")
+    )
+
+
+def _generar_respuesta(historial, instrucciones):
+    config = types.GenerateContentConfig(
+        system_instruction=instrucciones,
+        temperature=0.6,
+        max_output_tokens=2048,
+    )
+    ultimo_error = None
+
+    for modelo in _modelos_a_probar():
+        for intento in (1, 2):
+            try:
+                resp = _gemini().models.generate_content(
+                    model=modelo,
+                    contents=historial,
+                    config=config,
+                )
+                if modelo != GEMINI_MODEL or intento > 1:
+                    print(f"[chat] Respuesta exitosa con {modelo} (intento {intento})")
+                return (resp.text or "").strip()
+            except Exception as e:
+                ultimo_error = e
+                print(f"[chat] Error con Gemini ({modelo}, intento {intento}): {e}")
+                if _es_error_temporal(e) and intento == 1:
+                    time.sleep(1.5)
+                    continue
+                # Si ya reintentó o no es un error temporal (ej. 404), pasa al siguiente modelo
+                break
+
+    raise ultimo_error
 
 
 @chat_bp.post("/api/chat")
@@ -240,18 +296,9 @@ def chat():
         ), 200
 
     try:
-        resp = _gemini().models.generate_content(
-            model=GEMINI_MODEL,
-            contents=historial,
-            config=types.GenerateContentConfig(
-                system_instruction=armar_instrucciones(),
-                temperature=0.6,
-                max_output_tokens=2048,
-            ),
-        )
-        respuesta = (resp.text or "").strip()
+        respuesta = _generar_respuesta(historial, armar_instrucciones())
     except Exception as e:
-        print(f"[chat] Error con Gemini: {e}")
+        print(f"[chat] Fallaron todos los modelos de Gemini: {e}")
         return jsonify(error="No pude responder ahora. Probá de nuevo en un momento."), 502
 
     if not respuesta:
