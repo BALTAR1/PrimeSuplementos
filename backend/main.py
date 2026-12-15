@@ -11,6 +11,7 @@ from routes.banners import banner_bp
 from routes.ventas import ventas_bp
 from routes.pedidos import pedidos_bp
 from routes.resenas import resenas_bp
+from chat_endpoint import init_chat
 # Importar CORS para manejar las politicas de seguridad
 from flask_cors import CORS
 # Importar os para manejar variables de entorno
@@ -37,11 +38,13 @@ app.register_blueprint(banner_bp)
 app.register_blueprint(ventas_bp)
 app.register_blueprint(pedidos_bp)
 app.register_blueprint(resenas_bp)
+init_chat(app)
 # El blueprint de pagos queda sin registrar mientras la integración esté en pausa.
 
-# Configurar CORS para permitir solicitudes desde el frontend
+# Configurar CORS para permitir solicitudes desde el frontend excepto el chat,
+# que aplica su propia lista ORIGENES_PERMITIDOS.
 CORS(app, resources={
-    r"/*": {
+    r"/(?!api/chat$).*": {
         "origins": "*",
         "methods": ["GET", "POST", "PUT", "DELETE", "OPTIONS"],
         "allow_headers": ["Content-Type", "Authorization"]
@@ -63,6 +66,8 @@ def test_cors():
 def handle_preflight():
     from flask import request
     if request.method == "OPTIONS":
+        if request.path == "/api/chat":
+            return None
         from flask import make_response
         response = make_response()
         response.headers.add("Access-Control-Allow-Origin", "*")

@@ -1,5 +1,6 @@
 ---
 import '../styles/global.css'
+import ChatWidget from '../components/ChatWidget.astro';
 
 interface Props {
 	title?: string;
@@ -64,6 +65,7 @@ const socialImage = new URL('/images/ShakerHeader.webp', Astro.site);
 	<body class={isHome ? 'bg-[#090909]' : ''}>
 		{!privateRoute && <canvas id="seasonal-snow" aria-hidden="true"></canvas>}
 		<slot />
+		<ChatWidget />
 	</body>
 </html>
 
