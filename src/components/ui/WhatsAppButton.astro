@@ -3,19 +3,23 @@
 <style>
 .whatsapp-fixed {
   position: fixed;
-  bottom: 24px;
-  right: 96px;
+  bottom: 16px;
+  right: 16px;
   z-index: 1000;
   background: #25d366;
   color: white;
   border-radius: 50%;
-  width: 60px;
-  height: 60px;
+  width: 56px;
+  height: 56px;
   display: flex;
   align-items: center;
   justify-content: center;
   box-shadow: 0 2px 8px rgba(0,0,0,0.2);
   transition: background 0.2s;
+}
+:global(body:has(.whatsapp-fixed) #prime-chat) {
+  bottom: 84px;
+  align-items: center;
 }
 .whatsapp-fixed:hover {
   background: #128c7e;
