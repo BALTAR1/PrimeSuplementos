@@ -126,6 +126,11 @@ const whatsapp = import.meta.env.PUBLIC_WHATSAPP_URL || "https://wa.me/542646615
       padding-left: calc(0.75rem + env(safe-area-inset-left, 0px));
     }
 
+    #prime-chat.chat-input-active #chat-whatsapp,
+    #prime-chat.chat-input-active .chat-disclaimer {
+      display: none;
+    }
+
     #chat-toggle {
       position: fixed;
       right: calc(1rem + env(safe-area-inset-right, 0px));
@@ -227,17 +232,21 @@ const whatsapp = import.meta.env.PUBLIC_WHATSAPP_URL || "https://wa.me/542646615
       visualViewport?.addEventListener("scroll", ajustarPanelAlViewport);
       actualizarVisibilidadBoton();
       if (!list.children.length) bienvenida();
-      input.focus();
+      if (window.matchMedia("(min-width: 640px)").matches) input.focus();
     } else {
       cambiarBloqueoScroll(false);
       visualViewport?.removeEventListener("resize", ajustarPanelAlViewport);
       visualViewport?.removeEventListener("scroll", ajustarPanelAlViewport);
       root.style.removeProperty("--chat-viewport-height");
       root.style.removeProperty("--chat-viewport-offset-top");
+      root.classList.remove("chat-input-active");
+      input.blur();
       actualizarVisibilidadBoton();
     }
   }
 
+  input.addEventListener("focus", () => root.classList.add("chat-input-active"));
+  input.addEventListener("blur", () => root.classList.remove("chat-input-active"));
   window.addEventListener("scroll", actualizarVisibilidadBoton, { passive: true });
   actualizarVisibilidadBoton();
 
