@@ -46,8 +46,9 @@ SITE_URL = "https://www.primesuplementos.com.ar"
 LIMITE_DIARIO_GLOBAL = int(os.environ.get("LIMITE_DIARIO_GLOBAL", "800"))
 
 # Tiempos (para que gunicorn no mate el worker esperando a Gemini)
-GEMINI_TIMEOUT_MS = 10_000      # tiempo maximo por cada llamada a Gemini (milisegundos)
-PRESUPUESTO_SEGUNDOS = 22       # tiempo total maximo para todos los intentos (menor al timeout de gunicorn)
+GEMINI_TIMEOUT_MS = 25_000      # tiempo maximo por cada llamada a Gemini (milisegundos)
+PRESUPUESTO_SEGUNDOS = 30       # no se inicia un intento nuevo pasado este tiempo
+# Peor caso: 25 s + 25 s = 50 s, que sigue por debajo del timeout = 60 de gunicorn.
 
 # Tabla y columnas de Supabase (según tu base).
 TABLA = "productos"
@@ -261,13 +262,16 @@ def _generar_respuesta(historial, instrucciones):
             if time.time() - inicio > PRESUPUESTO_SEGUNDOS:
                 raise ultimo_error or TimeoutError("Sin tiempo para más intentos")
             try:
+                t_llamada = time.time()
                 resp = _gemini().models.generate_content(
                     model=modelo,
                     contents=historial,
                     config=config,
                 )
-                if modelo != GEMINI_MODEL or intento > 1:
-                    print(f"[chat] Respuesta exitosa con {modelo} (intento {intento})")
+                print(
+                    f"[chat] Gemini {modelo} respondió en {time.time() - t_llamada:.1f}s "
+                    f"(intento {intento})"
+                )
                 return (resp.text or "").strip()
             except Exception as e:
                 ultimo_error = e
@@ -311,7 +315,13 @@ def chat():
         ), 200
 
     try:
-        respuesta = _generar_respuesta(historial, armar_instrucciones())
+        t0 = time.time()
+        instrucciones = armar_instrucciones()
+        print(
+            f"[chat] Catálogo listo en {time.time() - t0:.2f}s "
+            f"({len(instrucciones)} caracteres de prompt)"
+        )
+        respuesta = _generar_respuesta(historial, instrucciones)
     except Exception as e:
         print(f"[chat] Fallaron todos los modelos de Gemini: {e}")
         return jsonify(error="No pude responder ahora. Probá de nuevo en un momento."), 502
