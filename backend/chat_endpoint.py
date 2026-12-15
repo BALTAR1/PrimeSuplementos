@@ -14,6 +14,9 @@ Variables de entorno (en Render > Environment):
     GEMINI_MODEL            opcional, por defecto gemini-3.5-flash-lite
     GEMINI_FALLBACK_MODELS  opcional, lista separada por comas de modelos de respaldo
     LIMITE_DIARIO_GLOBAL    opcional, tope de consultas por dia de todo el sitio (800)
+
+Start command recomendado en Render (para que gunicorn no mate el worker):
+    gunicorn app:app --timeout 60 --workers 2 --threads 4
 """
 import os
 import threading
@@ -41,6 +44,10 @@ SUPABASE_KEY = os.environ.get("SUPABASE_KEY", "")
 WHATSAPP_URL = os.environ.get("WHATSAPP_URL", "")
 SITE_URL = "https://www.primesuplementos.com.ar"
 LIMITE_DIARIO_GLOBAL = int(os.environ.get("LIMITE_DIARIO_GLOBAL", "800"))
+
+# Tiempos (para que gunicorn no mate el worker esperando a Gemini)
+GEMINI_TIMEOUT_MS = 10_000      # tiempo maximo por cada llamada a Gemini (milisegundos)
+PRESUPUESTO_SEGUNDOS = 22       # tiempo total maximo para todos los intentos (menor al timeout de gunicorn)
 
 # Tabla y columnas de Supabase (según tu base).
 TABLA = "productos"
@@ -210,7 +217,10 @@ _client = None
 def _gemini():
     global _client
     if _client is None:
-        _client = genai.Client(api_key=GEMINI_API_KEY)
+        _client = genai.Client(
+            api_key=GEMINI_API_KEY,
+            http_options=types.HttpOptions(timeout=GEMINI_TIMEOUT_MS),
+        )
     return _client
 
 
@@ -241,10 +251,15 @@ def _generar_respuesta(historial, instrucciones):
         temperature=0.6,
         max_output_tokens=2048,
     )
+    inicio = time.time()
     ultimo_error = None
 
     for modelo in _modelos_a_probar():
         for intento in (1, 2):
+            # Si ya gastamos todo el presupuesto de tiempo, cortamos limpio
+            # (antes de que gunicorn mate el worker por WORKER TIMEOUT).
+            if time.time() - inicio > PRESUPUESTO_SEGUNDOS:
+                raise ultimo_error or TimeoutError("Sin tiempo para más intentos")
             try:
                 resp = _gemini().models.generate_content(
                     model=modelo,
@@ -258,12 +273,12 @@ def _generar_respuesta(historial, instrucciones):
                 ultimo_error = e
                 print(f"[chat] Error con Gemini ({modelo}, intento {intento}): {e}")
                 if _es_error_temporal(e) and intento == 1:
-                    time.sleep(1.5)
+                    time.sleep(1.0)
                     continue
                 # Si ya reintentó o no es un error temporal (ej. 404), pasa al siguiente modelo
                 break
 
-    raise ultimo_error
+    raise ultimo_error or RuntimeError("No hay modelos configurados")
 
 
 @chat_bp.post("/api/chat")
