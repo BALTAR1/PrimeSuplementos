@@ -5,11 +5,12 @@ import os
 port = os.getenv("PORT", "8000")
 bind = f"0.0.0.0:{port}"
 
-# Número de workers: 2 x núcleos + 1 (ajustable por variable de entorno)
-workers = int(os.getenv("WORKERS", "4"))
-worker_class = "sync"
-worker_connections = 1000
-timeout = 30
+# Workers e hilos. Con gthread cada worker atiende varias consultas a la vez,
+# así una llamada lenta a Gemini no bloquea a las demás.
+workers = int(os.getenv("WORKERS", "2"))
+threads = int(os.getenv("THREADS", "4"))
+worker_class = "gthread"
+timeout = 60
 keepalive = 2
 
 # Reinicio de workers para evitar fugas de memoria
@@ -37,4 +38,3 @@ limit_request_field_size = 8190
 
 # Directorio temporal para workers (Linux recomendado)
 worker_tmp_dir = "/dev/shm"
-# tmp_upload_dir = None  # No se usa por defecto
